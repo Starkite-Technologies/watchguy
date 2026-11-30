@@ -8,32 +8,33 @@ import {
 } from "@/components/site-chrome";
 import { getContent } from "@/lib/catalogue";
 import { brand } from "@/config/brand";
+import { getT } from "@/lib/locale-server";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Our Story" };
 export default async function About() {
-  const c = await getContent();
+  const [c, t] = await Promise.all([getContent(), getT()]);
   return (
     <>
       <Header />
       <main className="page-main">
         <section className="section-wrap about-intro">
-          <SectionLabel>OUR PERSPECTIVE</SectionLabel>
-          <h1>{c.aboutTitle}</h1>
+          <SectionLabel>{t("OUR PERSPECTIVE")}</SectionLabel>
+          <h1>{t(c.aboutTitle)}</h1>
           <div className="about-grid">
             <p className="large-copy">
-              A watch keeps time.
+              {t("A watch keeps time.")}
               <br />
-              <em>You give it meaning.</em>
+              <em>{t("You give it meaning.")}</em>
             </p>
             <div>
-              <p>{c.aboutText}</p>
+              <p>{t(c.aboutText)}</p>
               <p>
-                A first milestone. An everyday ritual. Something worth passing
-                on. We believe finding a timepiece should be as personal as
-                wearing it.
+                {t(
+                  "A first milestone. An everyday ritual. Something worth passing on. We believe finding a timepiece should be as personal as wearing it.",
+                )}
               </p>
               <Link href="/collection" className="text-link">
-                Discover the collection <ArrowUpRight size={16} />
+                {t("Discover the collection")} <ArrowUpRight size={16} />
               </Link>
             </div>
           </div>
@@ -41,9 +42,9 @@ export default async function About() {
         <section className="about-art">
           <img
             src={brand.heroImage}
-            alt="Breitling Navitimer 01 chronograph"
+            alt={t("Breitling Navitimer 01 chronograph")}
           />
-          <span>THE BEAUTY IS IN THE DETAILS.</span>
+          <span>{t("THE BEAUTY IS IN THE DETAILS.")}</span>
         </section>
         <SellBanner />
       </main>

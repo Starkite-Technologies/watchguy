@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, LoaderCircle } from "lucide-react";
 import { BotCheck } from "./bot-check";
+import { useT } from "./locale";
 
 /** "Looking for something specific?" request form. */
 export function SourceForm() {
@@ -10,14 +11,16 @@ export function SourceForm() {
     [sent, setSent] = useState(false),
     [token, setToken] = useState(""),
     [key, setKey] = useState(0);
+  const t = useT();
   if (sent)
     return (
       <div className="form-success">
         <Check size={35} />
-        <h2>We are on the lookout.</h2>
+        <h2>{t("We are on the lookout.")}</h2>
         <p>
-          Thank you. We will contact you when we find a watch that matches
-          your request, or if we have questions.
+          {t(
+            "Thank you. We will contact you when we find a watch that matches your request, or if we have questions.",
+          )}
         </p>
       </div>
     );
@@ -53,7 +56,7 @@ export function SourceForm() {
           setError(
             err instanceof Error && err.message
               ? err.message
-              : "We could not send your request.",
+              : t("We could not send your request."),
           );
           setToken("");
           setKey((k) => k + 1);
@@ -64,11 +67,11 @@ export function SourceForm() {
     >
       <div className="form-grid">
         <label>
-          Brand
+          {t("Brand")}
           <input name="brand" required maxLength={80} placeholder="Rolex" />
         </label>
         <label>
-          Model or reference
+          {t("Model or reference")}
           <input
             name="model"
             maxLength={120}
@@ -77,21 +80,21 @@ export function SourceForm() {
         </label>
       </div>
       <label>
-        Budget (N$)
+        {t("Budget (N$)")}
         <input
           name="budget"
           maxLength={60}
           inputMode="numeric"
-          placeholder="e.g. 150,000 to 200,000"
+          placeholder={t("e.g. 150,000 to 200,000")}
         />
       </label>
       <div className="form-grid">
         <label>
-          Your name
+          {t("Your name")}
           <input name="name" required maxLength={120} autoComplete="name" />
         </label>
         <label>
-          Email address
+          {t("Email address")}
           <input
             name="email"
             type="email"
@@ -102,16 +105,16 @@ export function SourceForm() {
         </label>
       </div>
       <label>
-        Cell or WhatsApp (optional)
+        {t("Cell or WhatsApp (optional)")}
         <input name="phone" type="tel" maxLength={40} autoComplete="tel" />
       </label>
       <label>
-        Anything else (optional)
+        {t("Anything else (optional)")}
         <textarea
           name="notes"
           rows={3}
           maxLength={1500}
-          placeholder="Year, dial colour, box and papers, how soon you need it"
+          placeholder={t("Year, dial colour, box and papers, how soon you need it")}
         />
       </label>
       <div className="honeypot" aria-hidden="true">
@@ -124,8 +127,8 @@ export function SourceForm() {
         />
       </div>
       <label className="checkbox-label">
-        <input name="consent" type="checkbox" required />I agree to be
-        contacted about this request and accept the privacy policy.
+        <input name="consent" type="checkbox" required />
+        {t("I agree to be contacted about this request and accept the privacy policy.")}
       </label>
       <BotCheck key={key} action="source" onToken={setToken} />
       {error && (
@@ -138,7 +141,7 @@ export function SourceForm() {
           <LoaderCircle size={16} className="spin" />
         ) : (
           <>
-            Send request <ArrowUpRight size={16} />
+            {t("Send request")} <ArrowUpRight size={16} />
           </>
         )}
       </button>

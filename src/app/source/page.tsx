@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Header, Footer, SectionLabel } from "@/components/site-chrome";
 import { SourceForm } from "@/components/source-form";
 import { brand } from "@/config/brand";
+import { getT } from "@/lib/locale-server";
 
 export const metadata: Metadata = {
   title: "Source a watch",
@@ -9,26 +10,28 @@ export const metadata: Metadata = {
   alternates: { canonical: "/source" },
 };
 
-export default function SourcePage() {
+export default async function SourcePage() {
+  const t = await getT();
   return (
     <>
       <Header />
       <main className="page-main section-wrap contact-page">
         <div>
-          <SectionLabel>SOURCE A WATCH</SectionLabel>
+          <SectionLabel>{t("SOURCE A WATCH")}</SectionLabel>
           <h1>
-            Looking for
+            {t("Looking for")}
             <br />
-            <em>something specific?</em>
+            <em>{t("something specific?")}</em>
           </h1>
           <p>
-            Tell us the brand, the model and your budget. We will look for
-            it, and contact you when we find one that fits.
+            {t(
+              "Tell us the brand, the model and your budget. We will look for it, and contact you when we find one that fits.",
+            )}
           </p>
         </div>
         <div className="contact-form-panel">
-          <span className="eyebrow">YOUR REQUEST</span>
-          <h2>What are you looking for?</h2>
+          <span className="eyebrow">{t("YOUR REQUEST")}</span>
+          <h2>{t("What are you looking for?")}</h2>
           <SourceForm />
         </div>
       </main>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getT } from "@/lib/locale-server";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Header, Footer } from "@/components/site-chrome";
@@ -37,26 +38,29 @@ export default async function BrandPage({ params }: { params: Params }) {
   const slug = (await params).brand;
   const name = await findBrand(slug);
   if (!name) notFound();
-  const initial = await publicPage({ brand: name });
+  const [initial, t] = await Promise.all([
+    publicPage({ brand: name }),
+    getT(),
+  ]);
   const origin = process.env.APP_ORIGIN || "";
   return (
     <>
       <Header />
       <main className="lt-page">
         <div className="lt-wrap">
-          <nav className="lt-breadcrumb" aria-label="Breadcrumb">
-            <Link href="/collection">All watches</Link>
+          <nav className="lt-breadcrumb" aria-label={t("Breadcrumb")}>
+            <Link href="/collection">{t("All watches")}</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{name}</span>
           </nav>
           <header className="lt-page-head">
-            <p className="lt-eyebrow">Shop by brand</p>
-            <h1>Pre-owned {name} watches</h1>
+            <p className="lt-eyebrow">{t("Shop by brand")}</p>
+            <h1>{t("Pre-owned {brand} watches", { brand: name })}</h1>
             <p className="lt-lede">
-              {name} watches for sale in Namibia. Every watch is inspected and
-              certified by {store.name} before it is listed, with real photos,
-              the condition grade, box and papers noted and the price in N$.
-              Reserve online and pay by bank transfer, or ask us on WhatsApp.
+              {t(
+                "{brand} watches for sale in Namibia. Every watch is inspected and certified by {store} before it is listed, with real photos, the condition grade, box and papers noted and the price in N$. Reserve online and pay by bank transfer, or ask us on WhatsApp.",
+                { brand: name, store: store.name },
+              )}
             </p>
           </header>
           <Catalogue

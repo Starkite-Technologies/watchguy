@@ -1,19 +1,21 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { brand } from "@/config/brand";
+import { getT } from "@/lib/locale-server";
 
 /**
  * Short, photo-led opening: our watches first, then two buttons. The headline
  * comes from admin (Homepage content). The part after the first full stop is
  * shown on its own line in italics.
  */
-export function HomeHero({
+export async function HomeHero({
   title,
   subtitle,
 }: {
   title: string;
   subtitle: string;
 }) {
+  const t = await getT();
   const cut = title.indexOf(". ");
   const [first, second] =
     cut > 0 ? [title.slice(0, cut + 1), title.slice(cut + 2)] : [title, ""];
@@ -22,12 +24,12 @@ export function HomeHero({
       <img
         className="home-hero-image"
         src={brand.heroImage}
-        alt="Breitling Navitimer 01 chronograph from Luxury Time Namibia"
+        alt={t("Breitling Navitimer 01 chronograph from Luxury Time Namibia")}
         fetchPriority="high"
       />
       <div className="home-hero-copy">
         <p className="home-hero-kicker">
-          Pre-owned luxury watches · {brand.address}
+          {t("Pre-owned luxury watches")} · {t(brand.address)}
         </p>
         <h1>
           {first}
@@ -44,13 +46,13 @@ export function HomeHero({
             href="/collection?sort=newest"
             className="button button-ivory"
           >
-            See new arrivals <ArrowUpRight size={18} />
+            {t("See new arrivals")} <ArrowUpRight size={18} />
           </Link>
           <Link href="/collection" className="hero-secondary">
-            Browse the collection <ArrowUpRight size={15} />
+            {t("Browse the collection")} <ArrowUpRight size={15} />
           </Link>
           <Link href="/sell" className="hero-secondary">
-            Sell or trade your watch <ArrowUpRight size={15} />
+            {t("Sell or trade your watch")} <ArrowUpRight size={15} />
           </Link>
         </div>
       </div>

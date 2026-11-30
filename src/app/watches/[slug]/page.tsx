@@ -22,6 +22,8 @@ import {
 import { brandPath } from "@/lib/brands";
 import { getSettings } from "@/lib/settings";
 import { photoAlt } from "@/lib/photos";
+import { getT } from "@/lib/locale-server";
+import type { T } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
 
 const ctx = { siteName: store.name, location: store.location };
@@ -59,8 +61,10 @@ export async function generateMetadata({
 
 function Specs({
   watch,
+  t,
 }: {
   watch: NonNullable<Awaited<ReturnType<typeof load>>>;
+  t: T;
 }) {
   const groups: [string, [string, string | number | null | undefined][]][] = [
     [
@@ -91,9 +95,9 @@ function Specs({
         ["Model", watch.model],
         ["Reference", watch.reference],
         ["Year", watch.year],
-        ["Condition", watch.condition],
-        ["Box", watch.box ? "Included" : "Not included"],
-        ["Papers", watch.papers ? "Included" : "Not included"],
+        ["Condition", t(watch.condition)],
+        ["Box", watch.box ? t("Included") : t("Not included")],
+        ["Papers", watch.papers ? t("Included") : t("Not included")],
         ["Certificate", watch.certificateNumber],
       ],
     ],
@@ -107,12 +111,12 @@ function Specs({
           <tbody key={title}>
             <tr>
               <th colSpan={2} scope="rowgroup">
-                {title}
+                {t(title)}
               </th>
             </tr>
             {rows.map(([label, value]) => (
               <tr key={title + label}>
-                <th scope="row">{label}</th>
+                <th scope="row">{t(label)}</th>
                 <td>{value}</td>
               </tr>
             ))}
@@ -126,9 +130,10 @@ export default async function Page({ params }: { params: Params }) {
   const { slug } = await params;
   const watch = await load(slug);
   if (!watch) notFound();
-  const [related, settings] = await Promise.all([
+  const [related, settings, t] = await Promise.all([
     relatedWatches(watch.brand, watch.id),
     getSettings(),
+    getT(),
   ]);
   const origin = process.env.APP_ORIGIN || "";
   const url = origin + "/watches/" + watch.slug;
@@ -139,8 +144,8 @@ export default async function Page({ params }: { params: Params }) {
       <Header />
       <main className="lt-page">
         <div className="lt-wrap">
-          <nav className="lt-breadcrumb" aria-label="Breadcrumb">
-            <Link href="/collection">All watches</Link>
+          <nav className="lt-breadcrumb" aria-label={t("Breadcrumb")}>
+            <Link href="/collection">{t("All watches")}</Link>
             <span aria-hidden="true">/</span>
             <Link href={brandUrl}>{watch.brand}</Link>
             <span aria-hidden="true">/</span>
@@ -155,11 +160,11 @@ export default async function Page({ params }: { params: Params }) {
 
           <div className="lt-detail-body">
             <section className="lt-section" aria-labelledby="specification">
-              <h2 id="specification">Specification</h2>
-              <Specs watch={watch} />
+              <h2 id="specification">{t("Specification")}</h2>
+              <Specs watch={watch} t={t} />
             </section>
             <section className="lt-section" aria-labelledby="description">
-              <h2 id="description">About this watch</h2>
+              <h2 id="description">{t("About this watch")}</h2>
               {watch.paulosNote && (
                 <blockquote className="lt-paulo-note">
                   <p>{watch.paulosNote}</p>
@@ -180,13 +185,13 @@ export default async function Page({ params }: { params: Params }) {
               </div>
               {watch.description && (
                 <>
-                  <h3 className="lt-subhead">From the listing</h3>
+                  <h3 className="lt-subhead">{t("From the listing")}</h3>
                   <p className="lt-prose">{watch.description}</p>
                 </>
               )}
               {watch.defects && (
                 <div className="lt-condition">
-                  <h3>Condition notes</h3>
+                  <h3>{t("Condition notes")}</h3>
                   <p>{watch.defects}</p>
                 </div>
               )}
@@ -199,9 +204,9 @@ export default async function Page({ params }: { params: Params }) {
               aria-labelledby="related"
             >
               <div className="lt-section-head">
-                <h2 id="related">More from {watch.brand}</h2>
+                <h2 id="related">{t("More from {brand}", { brand: watch.brand })}</h2>
                 <Link className="lt-link" href={brandUrl}>
-                  See all {watch.brand}{" "}
+                  {t("See all {brand}", { brand: watch.brand })}{" "}
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>

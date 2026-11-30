@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "./locale";
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
@@ -8,6 +9,7 @@ const current = (): Theme =>
 
 /** Light/dark switch. Follows the device setting until the visitor chooses. */
 export function ThemeToggle() {
+  const t = useT();
   const [theme, setTheme] = useState<Theme | null>(null);
   useEffect(() => {
     setTheme(current());
@@ -39,9 +41,9 @@ export function ThemeToggle() {
       className="theme-toggle"
       onClick={toggle}
       aria-label={
-        theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+        theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")
       }
-      title={theme === "dark" ? "Light mode" : "Dark mode"}
+      title={theme === "dark" ? t("Light mode") : t("Dark mode")}
     >
       {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
     </button>

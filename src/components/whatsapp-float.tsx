@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { brand } from "@/config/brand";
+import { useT } from "./locale";
 
 // WhatsApp glyph from Simple Icons (CC0-1.0).
 const PATH =
@@ -9,21 +10,24 @@ const PATH =
 /** Floating "Chat on WhatsApp" button, shown on public pages. */
 export function WhatsAppFloat() {
   const path = usePathname();
+  const t = useT();
   const number = brand.whatsapp.replace(/\D/g, "");
   if (!number || path.startsWith("/admin")) return null;
-  const text = "Hello " + brand.name + ", I have a question about a watch.";
+  const text = t("Hello {name}, I have a question about a watch.", {
+    name: brand.name,
+  });
   return (
     <a
       className="wa-float"
       href={"https://wa.me/" + number + "?text=" + encodeURIComponent(text)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp"
+      aria-label={t("Chat with us on WhatsApp")}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d={PATH} />
       </svg>
-      <span className="wa-float-label">Chat with us</span>
+      <span className="wa-float-label">{t("Chat with us")}</span>
     </a>
   );
 }

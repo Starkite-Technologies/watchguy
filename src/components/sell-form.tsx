@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "./locale";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -69,6 +70,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
     [botKey, setBotKey] = useState(0),
     [preparing, setPreparing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const t = useT();
   useEffect(() => {
     const urls = files.map((f) => URL.createObjectURL(f));
     setPreviews(urls);
@@ -83,7 +85,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
     opts: { required?: boolean; type?: string; placeholder?: string } = {},
   ) => (
     <label>
-      {label}
+      {t(label)}
       <input
         name={name}
         type={opts.type || "text"}
@@ -91,7 +93,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
         onChange={(e) => set(name, e.target.value as never)}
         required={opts.required ?? true}
         maxLength={name === "email" ? 200 : 120}
-        placeholder={opts.placeholder}
+        placeholder={opts.placeholder && t(opts.placeholder)}
         min={
           opts.type === "number" ? (name === "year" ? 1900 : 0.01) : undefined
         }
@@ -122,7 +124,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
   }
   async function addFiles(incoming: File[]) {
     if (files.length + incoming.length > 6) {
-      setError("Please choose no more than six photographs.");
+      setError(t("Please choose no more than six photographs."));
       return;
     }
     setPreparing(true);
@@ -134,7 +136,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
       setError(
         e instanceof PhotoError
           ? e.message
-          : "A photo could not be prepared. Please try a different one.",
+          : t("A photo could not be prepared. Please try a different one."),
       );
     } finally {
       setPreparing(false);
@@ -144,7 +146,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
     event.preventDefault();
     setError("");
     if (step === 2 && files.length < 3) {
-      setError("Please add at least three clear photographs.");
+      setError(t("Please add at least three clear photographs."));
       return;
     }
     if (step < 3) {
@@ -174,7 +176,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
             if (xhr.status >= 200 && xhr.status < 300) resolve(data);
             else
               reject(
-                new Error(data.error || "The submission could not be saved."),
+                new Error(data.error || t("The submission could not be saved.")),
               );
           } catch (error) {
             reject(error);
@@ -182,10 +184,10 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
         };
         xhr.onerror = () =>
           reject(
-            new Error("The connection was interrupted. Please try again."),
+            new Error(t("The connection was interrupted. Please try again.")),
           );
         xhr.ontimeout = () =>
-          reject(new Error("The upload timed out. Please try again."));
+          reject(new Error(t("The upload timed out. Please try again.")));
         xhr.send(body);
       });
       setReference(result.id);
@@ -193,7 +195,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
       setError(
         error instanceof Error
           ? error.message
-          : "The submission could not be sent.",
+          : t("The submission could not be sent."),
       );
       setToken("");
       setBotKey((k) => k + 1);
@@ -207,23 +209,25 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
         <span className="success-circle">
           <Check size={30} />
         </span>
-        <div className="eyebrow">PRIVATELY RECEIVED</div>
+        <div className="eyebrow">{t("PRIVATELY RECEIVED")}</div>
         <h2>
-          A new chapter
+          {t("A new chapter")}
           <br />
-          <em>is in motion.</em>
+          <em>{t("is in motion.")}</em>
         </h2>
         <p>
-          Your watch is securely saved and pending review. Our team will contact
-          you using the details you shared.
+          {t(
+            "Your watch is securely saved and pending review. Our team will contact you using the details you shared.",
+          )}
         </p>
-        <code>YOUR REFERENCE: {reference.slice(0, 8).toUpperCase()}</code>
+        <code>
+          {t("YOUR REFERENCE")}: {reference.slice(0, 8).toUpperCase()}
+        </code>
         <p className="field-note">
-          An acknowledgement email will follow when email delivery is
-          configured.
+          {t("An acknowledgement email will follow when email delivery is configured.")}
         </p>
         <Link href="/collection" className="button button-dark">
-          Explore the collection <ArrowUpRight size={16} />
+          {t("Explore the collection")} <ArrowUpRight size={16} />
         </Link>
       </div>
     );
@@ -241,31 +245,32 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
             <span>
               {i < step ? <Check size={12} /> : String(i + 1).padStart(2, "0")}
             </span>
-            <small>{name}</small>
+            <small>{t(name)}</small>
           </button>
         ))}
       </div>
       <form className="sell-form" onSubmit={submit}>
         <div className="step-title">
-          <span className="eyebrow">STEP 0{step + 1} / 04</span>
+          <span className="eyebrow">
+            {t("STEP")} 0{step + 1} / 04
+          </span>
           <h2 ref={heading} tabIndex={-1}>
-            {steps[step]}
+            {t(steps[step])}
           </h2>
           <p>
-            {
+            {t(
               [
                 "A personal connection starts here.",
                 "Tell us what makes your timepiece special.",
                 "A closer look makes all the difference.",
                 "Take a moment to confirm the details.",
-              ][step]
-            }
+              ][step],
+            )}
           </p>
         </div>
         {demo && (
           <p className="preview-note">
-            Design preview. Please use sample information; submissions are not
-            connected.
+            {t("Design preview. Please use sample information; submissions are not connected.")}
           </p>
         )}
         {step === 0 && (
@@ -274,21 +279,24 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
             {field("email", "Email address", { type: "email" })}
             {field("phone", "Phone number", { type: "tel" })}
             <label>
-              Preferred contact method
+              {t("Preferred contact method")}
               <select
                 value={values.preferredContactMethod}
                 onChange={(e) => set("preferredContactMethod", e.target.value)}
               >
                 {["Email", "Phone", "WhatsApp"].map((c) => (
-                  <option key={c}>{c}</option>
+                  <option key={c} value={c}>
+                    {t(c)}
+                  </option>
                 ))}
               </select>
             </label>
             <div className="form-privacy">
               <LockKeyhole size={18} />
               <p>
-                Your contact information is private. It will never appear on a
-                public listing.
+                {t(
+                  "Your contact information is private. It will never appear on a public listing.",
+                )}
               </p>
             </div>
           </>
@@ -310,17 +318,19 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
             </div>
             <div className="form-grid">
               <label>
-                Condition
+                {t("Condition")}
                 <select
-                  aria-label="Watch condition"
+                  aria-label={t("Watch condition")}
                   required
                   value={values.condition}
                   onChange={(e) => set("condition", e.target.value)}
                 >
-                  <option value="">Select condition</option>
+                  <option value="">{t("Select condition")}</option>
                   {["Unworn", "Excellent", "Very good", "Good", "Fair"].map(
                     (c) => (
-                      <option key={c}>{c}</option>
+                      <option key={c} value={c}>
+                        {t(c)}
+                      </option>
                     ),
                   )}
                 </select>
@@ -328,24 +338,24 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
               {field("price", "Asking price (N$)", { type: "number" })}
             </div>
             <label>
-              Description
+              {t("Description")}
               <textarea
                 required
                 maxLength={3000}
                 rows={4}
                 value={values.description}
                 onChange={(e) => set("description", e.target.value)}
-                placeholder="History, servicing and anything else we should know."
+                placeholder={t("History, servicing and anything else we should know.")}
               />
             </label>
             <label>
-              Known defects or damage
+              {t("Known defects or damage")}
               <textarea
                 maxLength={1500}
                 rows={2}
                 value={values.defects}
                 onChange={(e) => set("defects", e.target.value)}
-                placeholder="Please describe wear or damage, or state “none known”."
+                placeholder={t("Please describe wear or damage, or state “none known”.")}
               />
             </label>
             <div className="provenance-options">
@@ -361,7 +371,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
                     checked={values[key]}
                     onChange={(e) => set(key, e.target.checked)}
                   />
-                  {label}
+                  {t(label)}
                 </label>
               ))}
             </div>
@@ -371,19 +381,19 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
           <>
             <label className="photo-upload">
               <Upload size={27} />
-              <strong>Add your photographs</strong>
-              <span>Front, back, side, clasp, and close-up details</span>
+              <strong>{t("Add your photographs")}</strong>
+              <span>{t("Front, back, side, clasp, and close-up details")}</span>
               <small>
                 {preparing
-                  ? "Preparing your photos…"
-                  : "3 to 6 photos, straight from your phone or camera"}
+                  ? t("Preparing your photos…")
+                  : t("3 to 6 photos, straight from your phone or camera")}
               </small>
               <input
                 type="file"
                 accept="image/*"
                 disabled={preparing}
                 multiple
-                aria-label="Upload watch photographs"
+                aria-label={t("Upload watch photographs")}
                 onChange={(e) => {
                   addFiles([...(e.target.files || [])]);
                   e.target.value = "";
@@ -391,17 +401,18 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
               />
             </label>
             <p className="field-note">
-              Use clear, well-lit photographs. Do not include personal
-              documents, addresses or payment details.
+              {t(
+                "Use clear, well-lit photographs. Do not include personal documents, addresses or payment details.",
+              )}
             </p>
             <div className="photo-preview-grid">
               {previews.map((url, i) => (
                 <div key={url}>
-                  <img src={url} alt={"Watch photograph " + (i + 1)} />
+                  <img src={url} alt={t("Watch photograph {n}", { n: i + 1 })} />
                   <button
                     type="button"
                     onClick={() => setFiles(files.filter((_, j) => j !== i))}
-                    aria-label={"Remove photograph " + (i + 1)}
+                    aria-label={t("Remove photograph {n}", { n: i + 1 })}
                   >
                     <X size={14} />
                   </button>
@@ -413,7 +424,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
         {step === 3 && (
           <>
             <div className="review-summary">
-              <span className="eyebrow">YOUR TIMEPIECE</span>
+              <span className="eyebrow">{t("YOUR TIMEPIECE")}</span>
               <h3>
                 {values.brand} {values.model}
               </h3>
@@ -422,29 +433,29 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
                   ["Seller", values.name],
                   ["Email", values.email],
                   ["Phone", values.phone],
-                  ["Contact preference", values.preferredContactMethod],
-                  ["Reference", values.reference || "Not supplied"],
-                  ["Year", values.year || "Not supplied"],
-                  ["Condition", values.condition],
+                  ["Contact preference", t(values.preferredContactMethod)],
+                  ["Reference", values.reference || t("Not supplied")],
+                  ["Year", values.year || t("Not supplied")],
+                  ["Condition", t(values.condition)],
                   ["Asking price", money(Number(values.price))],
                   [
                     "Included",
-                    [values.box && "Box", values.papers && "Papers"]
+                    [values.box && t("Box"), values.papers && t("Papers")]
                       .filter(Boolean)
-                      .join(", ") || "Watch only",
+                      .join(", ") || t("Watch only"),
                   ],
                   ["Photographs", String(files.length)],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <dt>{label}</dt>
+                    <dt>{t(label)}</dt>
                     <dd>{value}</dd>
                   </div>
                 ))}
               </dl>
               <p>{values.description}</p>
               <p>
-                <strong>Known defects:</strong>{" "}
-                {values.defects || "Not supplied"}
+                <strong>{t("Known defects:")}</strong>{" "}
+                {values.defects || t("Not supplied")}
               </p>
             </div>
             <label className="checkbox-label consent">
@@ -455,23 +466,23 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
                 onChange={(e) => set("consent", e.target.checked)}
               />
               <span>
-                I have the right to sell this watch and share these photographs,
-                and consent to the private submission and review process. I
-                accept the{" "}
+                {t(
+                  "I have the right to sell this watch and share these photographs, and consent to the private submission and review process. I accept the",
+                )}{" "}
                 <Link href="/terms" target="_blank">
-                  submission terms
+                  {t("submission terms")}
                 </Link>{" "}
-                and{" "}
+                {t("and")}{" "}
                 <Link href="/privacy" target="_blank">
-                  privacy policy
+                  {t("privacy policy")}
                 </Link>
                 .
               </span>
             </label>
             <p className="field-note">
-              Submission is not authentication, valuation, acceptance for
-              listing or an offer to buy. Your watch remains private until
-              explicitly approved.
+              {t(
+                "Submission is not authentication, valuation, acceptance for listing or an offer to buy. Your watch remains private until explicitly approved.",
+              )}
             </p>
             <BotCheck key={botKey} action="submission" onToken={setToken} />
           </>
@@ -491,8 +502,8 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
             <div>
               <span>
                 {progress < 100
-                  ? "Uploading photographs"
-                  : "Saving your private submission"}
+                  ? t("Uploading photographs")
+                  : t("Saving your private submission")}
               </span>
               <span>{progress}%</span>
             </div>
@@ -513,10 +524,10 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
               onClick={() => next(step - 1)}
             >
               <ArrowLeft size={15} />
-              Back
+              {t("Back")}
             </button>
           ) : (
-            <span className="field-note">No account required.</span>
+            <span className="field-note">{t("No account required.")}</span>
           )}
           <button
             type="submit"
@@ -525,15 +536,15 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
           >
             {working ? (
               <>
-                Please wait <LoaderCircle size={16} className="spin" />
+                {t("Please wait")} <LoaderCircle size={16} className="spin" />
               </>
             ) : step < 3 ? (
               <>
-                Continue <ArrowRight size={16} />
+                {t("Continue")} <ArrowRight size={16} />
               </>
             ) : (
               <>
-                Submit for review <ArrowUpRight size={16} />
+                {t("Submit for review")} <ArrowUpRight size={16} />
               </>
             )}
           </button>
