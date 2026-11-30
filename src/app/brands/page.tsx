@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Header, Footer, SectionLabel } from "@/components/site-chrome";
 import { publicPage } from "@/lib/public-catalogue";
+import { brandPath } from "@/lib/brands";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Explore by Brand" };
 export default async function Page() {
@@ -22,7 +23,7 @@ export default async function Page() {
           {brands.map((brand, i) => (
             <Link
               key={brand}
-              href={"/collection?brand=" + encodeURIComponent(brand)}
+              href={brandPath(brand)}
             >
               <span className="eyebrow">0{i + 1}</span>
               <h2>{brand}</h2>

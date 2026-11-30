@@ -22,6 +22,8 @@ import {
   Archive,
   Mail,
   LoaderCircle,
+  Receipt,
+  Settings as SettingsIcon,
 } from "lucide-react";
 import { Logo } from "./site-chrome";
 import {
@@ -35,12 +37,15 @@ import { generateWriteUp, seoTitle, seoDescription } from "@/lib/seo";
 import { brand as storeBrand } from "@/config/brand";
 const seoContext = { siteName: storeBrand.name, location: storeBrand.location };
 import { money } from "@/lib/demo";
+import { DEFAULT_ANGLES } from "@/lib/photos";
 type Enquiry = {
   id: string;
   name: string;
   email: string;
   phone: string | null;
   message: string;
+  kind?: string;
+  offerAmount?: string | number | null;
   status: string;
   createdAt: string;
   watch?: { brand: string; model: string } | null;
@@ -53,7 +58,33 @@ type Activity = {
   createdAt: string;
   actor?: { name: string };
 };
+type Order = {
+  id: string;
+  reference: string;
+  name: string;
+  phone: string;
+  email: string;
+  amount: number;
+  depositAmount: number | null;
+  status: "RESERVED" | "PAID" | "EXPIRED" | "CANCELLED";
+  expiresAt: string;
+  paidAt: string | null;
+  createdAt: string;
+  watch: { brand: string; model: string; reference: string | null; slug: string };
+};
+type Settings = {
+  reservationHours: number;
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  branchCode: string;
+  swiftCode: string;
+  warrantyText: string;
+  buyerTerms: string;
+};
 type Data = {
+  orders: Order[];
+  settings: Settings;
   admin: { name: string; role: string };
   watches: Watch[];
   submissions: Submission[];
@@ -66,9 +97,11 @@ const tabs = [
   ["overview", "Overview", LayoutDashboard],
   ["inventory", "Watch inventory", WatchIcon],
   ["submissions", "Pending submissions", Inbox],
+  ["orders", "Orders", Receipt],
   ["enquiries", "Customer enquiries", MessageSquare],
   ["featured", "Featured selection", Star],
   ["content", "Homepage content", FileText],
+  ["settings", "Settings", SettingsIcon],
   ["activity", "Activity log", History],
 ] as const;
 const blank: Watch = {
@@ -89,6 +122,17 @@ const blank: Watch = {
   dial: "",
   bracelet: "",
   waterResistance: "",
+  bezel: "",
+  crystal: "",
+  caseback: "",
+  calibre: "",
+  powerReserve: "",
+  paulosNote: "",
+  certificateNumber: "",
+  depositMode: false,
+  depositPercent: 10,
+  depositHoldDays: 7,
+  imageAlts: [],
   writeUp: "",
   seoTitle: "",
   seoDescription: "",
@@ -145,11 +189,17 @@ function ListingFields({
             ["price", "Public selling price (N$)"],
             ["year", "Year (optional)"],
             ["diameter", "Case diameter"],
-            ["movement", "Movement"],
+            ["movement", "Movement type"],
             ["caseMaterial", "Case material"],
+            ["bezel", "Bezel"],
+            ["crystal", "Glass"],
+            ["caseback", "Caseback"],
             ["dial", "Dial"],
+            ["calibre", "Calibre"],
+            ["powerReserve", "Power reserve"],
             ["bracelet", "Bracelet or strap"],
             ["waterResistance", "Water resistance"],
+            ["certificateNumber", "Certificate number"],
           ] as const
         ).map(([key, label]) => (
           <label key={key}>
@@ -196,6 +246,16 @@ function ListingFields({
         </label>
       </div>
       <label>
+        Paulo&apos;s note (1 to 2 sentences, written by hand, shown first)
+        <textarea
+          rows={2}
+          maxLength={400}
+          value={value.paulosNote || ""}
+          placeholder="What you like about this watch, in your own words."
+          onChange={(e) => onChange({ ...value, paulosNote: e.target.value })}
+        />
+      </label>
+      <label>
         Seller notes (short description)
         <textarea
           rows={4}
@@ -209,7 +269,8 @@ function ListingFields({
         <legend>Search engine listing</legend>
         <p className="field-note">
           Leave these empty to use the automatic versions shown in grey. The
-          write-up only uses the details above, so check them first.
+          write-up only uses the details above, so check them first. Lines
+          starting with ## are section headings.
         </p>
         <label>
           Watch page write-up
@@ -300,6 +361,8 @@ export function AdminStudio() {
     [note, setNote] = useState(""),
     [confirmed, setConfirmed] = useState(false),
     [archiveTarget, setArchiveTarget] = useState<Watch | null>(null),
+    [settings, setSettings] = useState<Settings | null>(null),
+    [payTarget, setPayTarget] = useState<Order | null>(null),
     [uploading, setUploading] = useState(false);
   const load = useCallback(async () => {
     setLoading(true);
@@ -307,6 +370,7 @@ export function AdminStudio() {
       const result = await request("/api/admin");
       setData(result);
       setContent((c) => c ?? result.content);
+      setSettings((c) => c ?? result.settings);
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not load administration.",
@@ -323,6 +387,7 @@ export function AdminStudio() {
     const timer = setTimeout(() => setNotice(""), 6500);
     return () => clearTimeout(timer);
   }, [notice]);
+  const isOwner = data?.admin.role === "OWNER";
   const canEdit = ["OWNER", "EDITOR"].includes(data?.admin.role || ""),
     pending =
       data?.submissions.filter((s) =>
@@ -504,7 +569,12 @@ export function AdminStudio() {
         <span className="studio-label">BOUTIQUE ADMINISTRATION</span>
         <nav aria-label="Administration">
           {tabs
-            .filter(([id]) => canEdit || !["featured", "content"].includes(id))
+            .filter(
+              ([id]) =>
+                (canEdit ||
+                  !["featured", "content", "orders"].includes(id)) &&
+                (isOwner || id !== "settings"),
+            )
             .map(([id, label, Icon]) => (
               <button
                 key={id}
@@ -520,6 +590,13 @@ export function AdminStudio() {
                 {id === "submissions" && !!pending.length && (
                   <span>{pending.length}</span>
                 )}
+                {id === "orders" &&
+                  !!data?.orders.filter((o) => o.status === "RESERVED")
+                    .length && (
+                    <span>
+                      {data.orders.filter((o) => o.status === "RESERVED").length}
+                    </span>
+                  )}
               </button>
             ))}
         </nav>
@@ -566,6 +643,8 @@ export function AdminStudio() {
                       inventory: "Watch inventory",
                       submissions: "Pending submissions",
                       enquiries: "Customer enquiries",
+                      orders: "Orders and reservations",
+                      settings: "Reservations, bank details and terms",
                       featured: "Featured selection",
                       content: "Homepage & contact details",
                       activity: "Administrative activity",
@@ -782,6 +861,208 @@ export function AdminStudio() {
                     )}
                   </div>
                 )}
+                {tab === "orders" && (
+                  <div>
+                    <p className="field-note">
+                      Mark an order paid only when the money has cleared in
+                      the bank account. A buyer sending proof of payment does
+                      not count. Paid orders move the watch to Sold. Reserved
+                      orders that are not paid in time are released
+                      automatically and the buyer is emailed.
+                    </p>
+                    {data.orders.map((o) => (
+                      <article className="enquiry-card order-card" key={o.id}>
+                        <div>
+                          <span className="eyebrow">
+                            {o.reference} · {date(o.createdAt)}
+                          </span>
+                          <h2>
+                            {o.watch.brand} {o.watch.model}
+                            {o.watch.reference ? " ref. " + o.watch.reference : ""}
+                          </h2>
+                          <p>
+                            <strong>{o.name}</strong> ·{" "}
+                            <a href={"mailto:" + o.email}>{o.email}</a> ·{" "}
+                            <a
+                              href={
+                                "https://wa.me/" + o.phone.replace(/\D/g, "")
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {o.phone}
+                            </a>
+                          </p>
+                          <p>
+                            {money(o.amount)}
+                            {o.depositAmount !== null &&
+                              " · deposit " + money(o.depositAmount)}
+                            {o.status === "RESERVED" &&
+                              " · held until " + date(o.expiresAt)}
+                            {o.paidAt && " · paid " + date(o.paidAt)}
+                          </p>
+                        </div>
+                        <div className="order-actions">
+                          <span className={"status " + o.status.toLowerCase()}>
+                            {o.status.toLowerCase()}
+                          </span>
+                          {o.status === "RESERVED" && (
+                            <>
+                              {isOwner && (
+                                <button
+                                  className="button button-dark button-sm"
+                                  disabled={working}
+                                  onClick={() => setPayTarget(o)}
+                                >
+                                  Mark paid
+                                </button>
+                              )}
+                              <button
+                                className="button button-outline button-sm"
+                                disabled={working}
+                                onClick={() => {
+                                  if (
+                                    window.confirm(
+                                      `Cancel ${o.reference}? The watch goes back on sale and ${o.name} is emailed.`,
+                                    )
+                                  )
+                                    mutate(
+                                      () =>
+                                        request(
+                                          "/api/admin/orders/" + o.id + "/cancel",
+                                          "POST",
+                                          {},
+                                        ),
+                                      o.reference + " cancelled.",
+                                    );
+                                }}
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                    {!data.orders.length && (
+                      <div className="empty-state">
+                        <Receipt size={27} />
+                        <h3>No orders yet.</h3>
+                        <p>
+                          When a buyer reserves a watch, the order appears
+                          here with its LT reference.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {tab === "settings" && settings && (
+                  <form
+                    className="content-editor"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      mutate(
+                        () => request("/api/admin/settings", "PATCH", settings),
+                        "Settings saved.",
+                      );
+                    }}
+                  >
+                    <div className="content-editor-section">
+                      <h2>Reservations</h2>
+                      <label>
+                        Hold a reservation for (hours)
+                        <input
+                          type="number"
+                          min={1}
+                          max={720}
+                          required
+                          value={settings.reservationHours}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              reservationHours: Number(e.target.value),
+                            })
+                          }
+                        />
+                      </label>
+                      <p className="field-note">
+                        Applies to new reservations without a deposit.
+                        Deposit holds are set per watch.
+                      </p>
+                    </div>
+                    <div className="content-editor-section">
+                      <h2>Bank details on the pro-forma invoice</h2>
+                      {(
+                        [
+                          ["bankName", "Bank"],
+                          ["accountName", "Account name"],
+                          ["accountNumber", "Account number"],
+                          ["branchCode", "Branch code"],
+                          ["swiftCode", "SWIFT code (optional)"],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <label key={key}>
+                          {label}
+                          <input
+                            value={settings[key]}
+                            autoComplete="off"
+                            onChange={(e) =>
+                              setSettings({ ...settings, [key]: e.target.value })
+                            }
+                          />
+                        </label>
+                      ))}
+                      <p className="field-note">
+                        Buyers see these details after reserving and in their
+                        invoice email. Until they are filled in, buyers are
+                        told the details will follow.
+                      </p>
+                    </div>
+                    <div className="content-editor-section">
+                      <h2>Warranty line</h2>
+                      <label>
+                        Shown on every watch page (leave empty to hide)
+                        <input
+                          maxLength={200}
+                          value={settings.warrantyText}
+                          placeholder="e.g. 12-month warranty on every sale"
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              warrantyText: e.target.value,
+                            })
+                          }
+                        />
+                      </label>
+                    </div>
+                    <div className="content-editor-section">
+                      <h2>Buyer Terms page</h2>
+                      <label>
+                        Paste your Buyer Terms. Start each section with a line
+                        like ## Returns
+                        <textarea
+                          rows={14}
+                          maxLength={20000}
+                          value={settings.buyerTerms}
+                          placeholder={"## Reservation period\n...\n\n## Deposit refunds\n..."}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              buyerTerms: e.target.value,
+                            })
+                          }
+                        />
+                      </label>
+                      <p className="field-note">
+                        While this is empty, the page shows a plain summary of
+                        how reservations work.
+                      </p>
+                    </div>
+                    <button className="button button-dark" disabled={working}>
+                      Save settings <Check size={16} />
+                    </button>
+                  </form>
+                )}
                 {tab === "enquiries" && (
                   <div>
                     {data.enquiries.map((e) => (
@@ -791,6 +1072,13 @@ export function AdminStudio() {
                           <h2>{e.name}</h2>
                           <a href={"mailto:" + e.email}>{e.email}</a>
                           {e.phone && <p>{e.phone}</p>}
+                          {e.kind && e.kind !== "ENQUIRY" && (
+                            <span className="enquiry-watch">
+                              {e.kind === "OFFER"
+                                ? "Offer " + money(Number(e.offerAmount))
+                                : "Source a watch"}
+                            </span>
+                          )}
                           {e.watch && (
                             <span className="enquiry-watch">
                               {e.watch.brand} {e.watch.model}
@@ -1066,6 +1354,57 @@ export function AdminStudio() {
                   Feature on homepage
                 </label>
               </div>
+              <fieldset className="seo-fields">
+                <legend>Reservation</legend>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={!!editor.depositMode}
+                    onChange={(e) =>
+                      setEditor({ ...editor, depositMode: e.target.checked })
+                    }
+                  />
+                  Deposit mode: buyers reserve with a deposit for a longer hold
+                </label>
+                {editor.depositMode && (
+                  <div className="form-grid">
+                    <label>
+                      Deposit (%)
+                      <input
+                        type="number"
+                        min={1}
+                        max={100}
+                        value={editor.depositPercent ?? 10}
+                        onChange={(e) =>
+                          setEditor({
+                            ...editor,
+                            depositPercent: Number(e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Hold for (days)
+                      <input
+                        type="number"
+                        min={1}
+                        max={60}
+                        value={editor.depositHoldDays ?? 7}
+                        onChange={(e) =>
+                          setEditor({
+                            ...editor,
+                            depositHoldDays: Number(e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+                )}
+                <p className="field-note">
+                  Without deposit mode, buyers pay the full price within the
+                  reservation time set under Settings.
+                </p>
+              </fieldset>
               <label className="admin-upload">
                 <Upload size={18} />
                 {uploading
@@ -1083,6 +1422,10 @@ export function AdminStudio() {
                 Up to 8 photos, 4 MB each. Images are optimized and stripped of
                 embedded metadata.
               </p>
+              <p className="field-note">
+                Say what each photo shows. It becomes the photo description
+                Google and screen readers use, e.g. “dial close-up”.
+              </p>
               <div className="admin-photo-previews">
                 {editor.images.map((url, i) => (
                   <div key={url}>
@@ -1094,13 +1437,35 @@ export function AdminStudio() {
                         setEditor({
                           ...editor,
                           images: editor.images.filter((_, j) => i !== j),
+                          imageAlts: (editor.imageAlts || []).filter(
+                            (_, j) => i !== j,
+                          ),
                         })
                       }
                     >
                       <X size={12} />
                     </button>
+                    <input
+                      className="photo-angle"
+                      list="photo-angles"
+                      aria-label={"What photo " + (i + 1) + " shows"}
+                      maxLength={140}
+                      placeholder={DEFAULT_ANGLES[i] || "detail"}
+                      value={editor.imageAlts?.[i] || ""}
+                      onChange={(e) => {
+                        const alts = [...(editor.imageAlts || [])];
+                        while (alts.length < editor.images.length) alts.push("");
+                        alts[i] = e.target.value;
+                        setEditor({ ...editor, imageAlts: alts });
+                      }}
+                    />
                   </div>
                 ))}
+                <datalist id="photo-angles">
+                  {DEFAULT_ANGLES.map((a) => (
+                    <option key={a} value={a} />
+                  ))}
+                </datalist>
               </div>
               {error && (
                 <p className="form-error" role="alert">
@@ -1114,6 +1479,56 @@ export function AdminStudio() {
                 Save watch <Check size={16} />
               </button>
             </form>
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={!!payTarget}
+        onOpenChange={(open) => {
+          if (!open && !working) setPayTarget(null);
+        }}
+      >
+        <DialogContent className="admin-dialog">
+          <DialogTitle className="dialog-heading">
+            Mark {payTarget?.reference} paid?
+          </DialogTitle>
+          <DialogDescription>
+            Only continue if{" "}
+            {payTarget?.depositAmount != null
+              ? "the deposit of " + money(payTarget.depositAmount)
+              : payTarget && money(payTarget.amount)}{" "}
+            has cleared in the bank account, with reference{" "}
+            {payTarget?.reference}. The watch becomes Sold and{" "}
+            {payTarget?.name} is emailed a confirmation.
+          </DialogDescription>
+          {payTarget && (
+            <div className="review-actions">
+              <button
+                className="button button-outline"
+                disabled={working}
+                onClick={() => setPayTarget(null)}
+              >
+                Not yet
+              </button>
+              <button
+                className="button button-dark"
+                disabled={working}
+                onClick={async () => {
+                  const ok = await mutate(
+                    () =>
+                      request(
+                        "/api/admin/orders/" + payTarget.id + "/paid",
+                        "POST",
+                        {},
+                      ),
+                    payTarget.reference + " marked paid. The watch is sold.",
+                  );
+                  if (ok) setPayTarget(null);
+                }}
+              >
+                The money has cleared
+              </button>
+            </div>
           )}
         </DialogContent>
       </Dialog>

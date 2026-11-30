@@ -14,6 +14,17 @@ export type Watch = {
   dial?: string | null;
   bracelet?: string | null;
   waterResistance?: string | null;
+  bezel?: string | null;
+  crystal?: string | null;
+  caseback?: string | null;
+  calibre?: string | null;
+  powerReserve?: string | null;
+  paulosNote?: string | null;
+  certificateNumber?: string | null;
+  depositMode?: boolean;
+  depositPercent?: number;
+  depositHoldDays?: number;
+  imageAlts?: string[];
   writeUp?: string | null;
   seoTitle?: string | null;
   seoDescription?: string | null;

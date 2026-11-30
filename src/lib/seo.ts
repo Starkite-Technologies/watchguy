@@ -2,8 +2,8 @@
 // server imports, so the admin editor can preview the same generated text.
 //
 // The write-up uses only facts stored on the listing. It never claims
-// authentication, servicing, warranty or delivery terms: the store adds those
-// in its own words when they are true.
+// servicing, warranty or delivery terms: the store adds those in its own
+// words (Paulo's note, the warranty setting) when they are true.
 import type { Watch } from "./types";
 
 type Listing = Pick<
@@ -24,6 +24,11 @@ type Listing = Pick<
   | "dial"
   | "bracelet"
   | "waterResistance"
+  | "bezel"
+  | "crystal"
+  | "caseback"
+  | "calibre"
+  | "powerReserve"
   | "defects"
   | "sellerType"
   | "availability"
@@ -43,7 +48,7 @@ const article = (word: string) =>
     : "a";
 /** Lower-case the first word only when it is an ordinary word, keeping names. */
 const COMMON =
-  /^(automatic|manual|hand-wound|self-winding|mechanical|quartz|black|white|blue|green|silver|grey|gray|brown|champagne|cream|ivory|steel|stainless|leather|rubber|nato|fabric|metal)\b/i;
+  /^(automatic|manual|hand-wound|self-winding|mechanical|quartz|black|white|blue|green|silver|grey|gray|brown|champagne|cream|ivory|steel|stainless|leather|rubber|nato|fabric|metal|ceramic|sapphire|aluminium|aluminum|gold|yellow|rose|white|platinum|titanium|bronze|screw-down|exhibition|display|solid|domed|acrylic|mineral|rotating|fixed|fluted|smooth|bidirectional|unidirectional|tachymeter)\b/i;
 const softCase = (text: string) =>
   COMMON.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
 
@@ -57,8 +62,10 @@ function pick<T>(seed: string, options: readonly T[]): T {
   return options[Math.abs(h) % options.length];
 }
 
+/** "Rolex Day-Date 36 ref. 16013": brand, model and reference. */
 export function watchName(w: Pick<Watch, "brand" | "model" | "reference">) {
-  return [w.brand, w.model, clean(w.reference)].filter(Boolean).join(" ");
+  const ref = clean(w.reference);
+  return [w.brand, w.model, ref ? "ref. " + ref : ""].filter(Boolean).join(" ");
 }
 
 export function inclusions(w: Pick<Watch, "box" | "papers">) {
@@ -74,17 +81,27 @@ function truncate(text: string, max: number) {
   return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,.;:\s]+$/, "") + "…";
 }
 
-/** <title>: under ~60 characters, most specific first. */
+const SITE = "Luxury Time Namibia";
+
+/**
+ * <title>: "Brand Model Ref. 123 | Pre-owned | Luxury Time Namibia", under 60
+ * characters where possible. Always the full store name, never "Luxury Time"
+ * alone (a South African dealer uses that name).
+ */
 export function seoTitle(w: Listing & { seoTitle?: string | null }) {
-  if (clean(w.seoTitle)) return clean(w.seoTitle);
-  const name = watchName(w);
+  const custom = clean(w.seoTitle);
+  if (custom) return custom.includes(SITE) ? custom : `${custom} | ${SITE}`;
+  const ref = clean(w.reference);
+  const base = `${w.brand} ${w.model}`;
+  // Keep the reference before "Pre-owned" when space runs out: buyers search
+  // by reference.
   const options = [
-    `${name} for sale in Namibia`,
-    `${name} | Pre-owned`,
-    `${w.brand} ${w.model} for sale in Namibia`,
-    `${w.brand} ${w.model}`,
-  ];
-  return options.find((t) => t.length <= 60) || truncate(name, 60);
+    ref ? `${base} Ref. ${ref} | Pre-owned | ${SITE}` : "",
+    ref ? `${base} Ref. ${ref} | ${SITE}` : "",
+    `${base} | Pre-owned | ${SITE}`,
+    `${base} | ${SITE}`,
+  ].filter(Boolean);
+  return options.find((t) => t.length <= 60) || options.at(-1)!;
 }
 
 /** Meta description: under ~155 characters, with the facts buyers search for. */
@@ -101,88 +118,123 @@ export function seoDescription(
   const text =
     `Pre-owned ${watchName(w)}` +
     (facts.length ? ", " + facts.join(", ") : "") +
-    `. ${formatPrice(w.price)}. View photos and enquire with ${ctx.siteName} in ${ctx.location.split(",")[0]}.`;
+    (w.availability === "SOLD"
+      ? `. Sold by ${ctx.siteName} in ${ctx.location.split(",")[0]}.`
+      : `. ${formatPrice(w.price)}. Inspected and certified by ${ctx.siteName}, ${ctx.location.split(",")[0]}.`);
   return truncate(text, 158);
 }
 
-/** Multi-paragraph description built from the listing's own details. */
+/** Join a list as "a, b and c". */
+const list = (items: string[]) =>
+  items.length > 1
+    ? items.slice(0, -1).join(", ") + " and " + items.at(-1)
+    : items[0] || "";
+
+/**
+ * Description built from the listing's own details, in short sections:
+ * Overview, Dial and case, Movement, Condition and set. Each section starts
+ * with a "## Heading" line, which the watch page shows as a subheading.
+ */
 export function generateWriteUp(w: Listing, ctx: SeoContext) {
   const name = watchName(w);
   const seed = w.slug || name;
-  const ref = clean(w.reference);
-  const paragraphs: string[] = [];
+  const sections: [string, string][] = [];
 
+  // Overview
   const opener = pick(seed, [
     `This pre-owned ${name} is available from ${ctx.siteName} in ${ctx.location}.`,
-    `${ctx.siteName} presents a pre-owned ${name}, offered in ${ctx.location}.`,
-    `Now available in ${ctx.location}: a pre-owned ${name} from ${ctx.siteName}.`,
+    `${ctx.siteName} offers this pre-owned ${name} in ${ctx.location}.`,
+    `A pre-owned ${name}, available now from ${ctx.siteName} in ${ctx.location}.`,
   ]);
   const age = w.year
-    ? pick(seed + "y", [
-        ` It dates from ${w.year} and is graded ${w.condition.toLowerCase()}.`,
-        ` This example is from ${w.year}, in ${w.condition.toLowerCase()} condition.`,
-      ])
+    ? ` It dates from ${w.year} and is graded ${w.condition.toLowerCase()}.`
     : ` It is graded ${w.condition.toLowerCase()}.`;
-  paragraphs.push(opener + age);
+  const owner =
+    w.sellerType === "THIRD_PARTY"
+      ? " It is sold on behalf of a private seller, and our team checked it before listing."
+      : ` It is from ${ctx.siteName}'s own stock.`;
+  const price =
+    w.availability === "SOLD"
+      ? " This watch has been sold."
+      : w.availability === "RESERVED"
+        ? " It is currently reserved."
+        : ` The price is ${formatPrice(w.price)}.`;
+  sections.push(["Overview", opener + age + owner + price]);
 
-  const spec: string[] = [];
+  // Dial and case
+  const caseParts: string[] = [];
   const caseBits = [clean(w.diameter), softCase(clean(w.caseMaterial))]
     .filter(Boolean)
     .join(" ");
-  if (caseBits) spec.push(`${article(caseBits)} ${caseBits} case`);
+  if (caseBits) caseParts.push(`${article(caseBits)} ${caseBits} case`);
+  if (clean(w.bezel)) caseParts.push(`${softCase(clean(w.bezel))} bezel`.replace(/bezel bezel$/i, "bezel"));
+  if (clean(w.crystal)) caseParts.push(`${softCase(clean(w.crystal))} crystal`.replace(/crystal crystal$/i, "crystal"));
+  if (clean(w.caseback)) caseParts.push(`${softCase(clean(w.caseback))} caseback`.replace(/caseback caseback$/i, "caseback"));
+  const dialSentences: string[] = [];
+  if (caseParts.length)
+    dialSentences.push(`The ${w.brand} ${w.model} has ${list(caseParts)}.`);
   if (clean(w.dial)) {
     const dial = softCase(clean(w.dial));
-    spec.push(
-      `${article(dial)} ${dial}${/\bdial\b/i.test(dial) ? "" : " dial"}`,
+    dialSentences.push(
+      `The dial is ${article(dial)} ${dial}${/\bdial\b/i.test(dial) ? "" : " dial"}.`.replace(
+        /^The dial is (an?) (.*) dial\.$/,
+        "It has $1 $2 dial.",
+      ),
     );
   }
   if (clean(w.bracelet)) {
     const strap = softCase(clean(w.bracelet));
-    spec.push(
-      `${article(strap)} ${strap}${/\b(bracelet|strap)\b/i.test(strap) ? "" : " bracelet"}`,
+    dialSentences.push(
+      `It is fitted with ${article(strap)} ${strap}${/\b(bracelet|strap)\b/i.test(strap) ? "" : " bracelet"}.`,
     );
   }
-  let specText = "";
-  if (spec.length)
-    specText =
-      `The ${w.brand} ${w.model}${ref ? ` (reference ${ref})` : ""} pairs ` +
-      (spec.length > 1
-        ? spec.slice(0, -1).join(", ") + " and " + spec.at(-1)
-        : spec[0]) +
-      ".";
+  if (clean(w.waterResistance))
+    dialSentences.push(`Water resistance is rated at ${clean(w.waterResistance)}.`);
+  if (dialSentences.length) sections.push(["Dial and case", dialSentences.join(" ")]);
+
+  // Movement
+  const movementSentences: string[] = [];
   if (clean(w.movement)) {
     const movement = softCase(clean(w.movement));
-    specText += `${specText ? " " : ""}It runs on ${article(movement)} ${movement}${/\b(movement|calibre|caliber)\b/i.test(movement) ? "" : " movement"}.`;
-  }
-  if (clean(w.waterResistance))
-    specText += `${specText ? " " : ""}Water resistance is rated at ${clean(w.waterResistance)}.`;
-  if (specText) paragraphs.push(specText);
+    movementSentences.push(
+      `It runs on ${article(movement)} ${movement}${/\b(movement|calibre|caliber)\b/i.test(movement) ? "" : " movement"}${clean(w.calibre) ? `, calibre ${clean(w.calibre)}` : ""}.`,
+    );
+  } else if (clean(w.calibre))
+    movementSentences.push(`It uses calibre ${clean(w.calibre)}.`);
+  if (clean(w.powerReserve))
+    movementSentences.push(`The power reserve is ${clean(w.powerReserve)}.`);
+  if (movementSentences.length) sections.push(["Movement", movementSentences.join(" ")]);
 
+  // Condition and set
   const included = inclusions(w);
-  let condition = included
-    ? `The watch comes with its ${included}.`
+  let condition = `Condition: ${w.condition.toLowerCase()}. `;
+  condition += included
+    ? `It comes with its ${included}.`
     : "It is sold without the original box or papers.";
   if (clean(w.defects))
-    condition +=
-      " Known wear and marks are listed in the condition notes, so you know exactly what to expect.";
-  paragraphs.push(condition);
+    condition += " Wear and marks are listed in the condition notes below.";
+  sections.push(["Condition and set", condition]);
 
-  paragraphs.push(
-    w.sellerType === "THIRD_PARTY"
-      ? `It is listed on behalf of a private seller. Our team reviewed the submission and photographs before publishing it.`
-      : `It is part of ${ctx.siteName}'s own collection.`,
-  );
+  return sections.map(([h, t]) => `## ${h}\n${t}`).join("\n\n");
+}
 
-  paragraphs.push(
-    (w.availability === "RESERVED"
-      ? `This watch is currently reserved. `
-      : `The asking price is ${formatPrice(w.price)}. `) +
-      pick(seed + "c", [
-        `Send an enquiry or message us on WhatsApp to ask questions or arrange a viewing.`,
-        `Enquire online or on WhatsApp for more photos, questions or a viewing.`,
-      ]),
-  );
-  return paragraphs.join("\n\n");
+/** Split a write-up into sections for display. "## Heading" starts one. */
+export function writeUpSections(text: string) {
+  const sections: { heading: string | null; paragraphs: string[] }[] = [];
+  for (const block of text.split(/\n{2,}/)) {
+    const lines = block.split("\n");
+    if (lines[0].startsWith("## ")) {
+      sections.push({
+        heading: lines[0].slice(3).trim(),
+        paragraphs: [lines.slice(1).join(" ").trim()].filter(Boolean),
+      });
+    } else if (block.trim()) {
+      const last = sections.at(-1);
+      if (last) last.paragraphs.push(block.trim());
+      else sections.push({ heading: null, paragraphs: [block.trim()] });
+    }
+  }
+  return sections;
 }
 
 export function writeUpFor(
@@ -217,14 +269,13 @@ export function productJsonLd(
       url,
       price: w.price.toFixed(2),
       priceCurrency: w.currency || "NAD",
-      itemCondition:
-        w.condition === "Unworn"
-          ? "https://schema.org/NewCondition"
-          : "https://schema.org/UsedCondition",
+      itemCondition: "https://schema.org/UsedCondition",
       availability:
-        w.availability === "RESERVED"
-          ? "https://schema.org/LimitedAvailability"
-          : "https://schema.org/InStock",
+        w.availability === "SOLD"
+          ? "https://schema.org/SoldOut"
+          : w.availability === "RESERVED"
+            ? "https://schema.org/LimitedAvailability"
+            : "https://schema.org/InStock",
       seller: { "@type": "Organization", name: ctx.siteName },
     },
   };

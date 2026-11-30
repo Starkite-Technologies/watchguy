@@ -54,15 +54,26 @@ export function Logo({
     </Link>
   );
 }
+/** Main navigation, in this order everywhere. */
+export const NAV = [
+  ["/collection", "Browse collection"],
+  ["/sell", "Sell your watch"],
+  ["/source", "Source a watch"],
+  ["/authenticate", "How we authenticate"],
+  ["/about", "Our story"],
+  ["/contact", "Contact us"],
+] as const;
+
 export function Header() {
   const path = usePathname(),
     [scrolled, setScrolled] = useState(false),
     [open, setOpen] = useState(false);
   useEffect(() => {
-    const update = () =>
-      setScrolled(
-        window.scrollY > (path === "/" ? window.innerHeight - 90 : 20),
-      );
+    // On the homepage the header stays transparent over the hero photo.
+    const update = () => {
+      const hero = path === "/" ? document.getElementById("hero") : null;
+      setScrolled(window.scrollY > (hero ? hero.offsetHeight - 90 : 20));
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
@@ -74,18 +85,23 @@ export function Header() {
       <header className={"site-header " + (light ? "light" : "")}>
         <Logo dark={light} />
         <nav className="desktop-nav" aria-label="Main navigation">
-          <Link href="/collection">Buy watches</Link>
-          <Link href="/about">Our story</Link>
-          <Link href="/sell">Sell your watch</Link>
+          {NAV.slice(0, -1).map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path.startsWith(href) ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
         <div className="header-actions">
-          <span className="market-label">NAMIBIA / N$</span>
           <ThemeToggle />
           <Link href="/collection?focus=search" aria-label="Search watches">
             <Search size={18} />
           </Link>
           <Link href="/contact" className="header-contact">
-            Let’s talk <ArrowUpRight size={16} />
+            Contact us <ArrowUpRight size={16} />
           </Link>
           <button
             className="mobile-menu-button"
@@ -104,13 +120,7 @@ export function Header() {
           </DialogDescription>
           <Logo dark />
           <nav aria-label="Mobile navigation">
-            {[
-              ["/", "Home"],
-              ["/collection", "Buy watches"],
-              ["/about", "Our story"],
-              ["/sell", "Sell your watch"],
-              ["/contact", "Contact"],
-            ].map(([href, label], i) => (
+            {NAV.map(([href, label], i) => (
               <DialogClose asChild key={href}>
                 <Link href={href}>
                   <span>0{i + 1}</span>
@@ -120,7 +130,7 @@ export function Header() {
               </DialogClose>
             ))}
           </nav>
-          <span className="eyebrow">{brand.location}</span>
+          <span className="eyebrow">{brand.address}</span>
         </DialogContent>
       </Dialog>
     </>
@@ -154,7 +164,7 @@ export function Footer() {
           <p>
             {brand.tagline}
             <br />
-            {brand.location}
+            {brand.address}
           </p>
           <p className="footer-contact">
             <a href={"mailto:" + brand.email}>{brand.email}</a>
@@ -164,27 +174,21 @@ export function Footer() {
         </div>
         <div className="footer-links">
           <span>EXPLORE</span>
-          <Link href="/about">About us</Link>
-          <Link href="/collection">Shop watches</Link>
-          <Link href="/sell">Sell your watch</Link>
-          <Link href="/contact">Contact</Link>
+          {NAV.map(([href, label]) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
+          <Link href="/authenticate#verify">Verify a certificate</Link>
         </div>
         <div className="footer-links">
-          <span>FOLLOW THE STORY</span>
-          {brand.instagram ? (
-            <a href={brand.instagram} target="_blank" rel="noopener noreferrer">
-              Instagram <ArrowUpRight size={12} />
-            </a>
-          ) : (
-            <span className="placeholder-social">Instagram — coming soon</span>
-          )}
-          {brand.facebook ? (
-            <a href={brand.facebook} target="_blank" rel="noopener noreferrer">
-              Facebook <ArrowUpRight size={12} />
-            </a>
-          ) : (
-            <span className="placeholder-social">Facebook — coming soon</span>
-          )}
+          <span>FOLLOW US</span>
+          <a href={brand.instagram} target="_blank" rel="noopener noreferrer">
+            Instagram {brand.instagramHandle} <ArrowUpRight size={12} />
+          </a>
+          <a href={brand.facebook} target="_blank" rel="noopener noreferrer">
+            Facebook <ArrowUpRight size={12} />
+          </a>
           <p>
             Considered timepieces.
             <br />
@@ -197,6 +201,7 @@ export function Footer() {
           © {new Date().getFullYear()} {brand.name}
         </span>
         <div>
+          <Link href="/buyer-terms">Buyer terms</Link>
           <Link href="/privacy">Privacy policy</Link>
           <Link href="/terms">Terms & conditions</Link>
           <a

@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { brand } from "@/config/brand";
+
+/**
+ * Short, photo-led opening: our watches first, then two buttons. The headline
+ * comes from admin (Homepage content). The part after the first full stop is
+ * shown on its own line in italics.
+ */
+export function HomeHero({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle: string;
+}) {
+  const cut = title.indexOf(". ");
+  const [first, second] =
+    cut > 0 ? [title.slice(0, cut + 1), title.slice(cut + 2)] : [title, ""];
+  return (
+    <section className="home-hero" id="hero">
+      <img
+        className="home-hero-image"
+        src={brand.heroImage}
+        alt="Pre-owned luxury watches from Luxury Time Namibia"
+        fetchPriority="high"
+      />
+      <div className="home-hero-copy">
+        <p className="home-hero-kicker">
+          Pre-owned luxury watches · {brand.address}
+        </p>
+        <h1>
+          {first}
+          {second && (
+            <>
+              <br />
+              <em>{second}</em>
+            </>
+          )}
+        </h1>
+        <p>{subtitle}</p>
+        <div className="hero-buttons">
+          <Link href="/collection" className="button button-ivory">
+            Browse the collection <ArrowUpRight size={18} />
+          </Link>
+          <Link href="/sell" className="hero-secondary">
+            Sell or trade your watch <ArrowUpRight size={15} />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

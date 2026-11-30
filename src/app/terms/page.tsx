@@ -11,12 +11,12 @@ export default function Terms() {
           <br />
           <em>Personal conversations.</em>
         </h1>
-        <h2>Enquiry-based sales</h2>
+        <h2>Buying a watch</h2>
         <p>
-          This initial release supports enquiries rather than online payment.
-          Availability, condition, provenance, pricing and purchase arrangements
-          must be confirmed with the boutique before an agreement is made.
-          Reserved and sold status can change.
+          Watches can be reserved on this website and are paid by bank
+          transfer. Reservations, deposits, ownership, returns and delivery are
+          covered by our <a href="/buyer-terms">Buyer Terms</a>. Reserved and
+          sold status can change.
         </p>
         <h2>Submitting a watch</h2>
         <p>

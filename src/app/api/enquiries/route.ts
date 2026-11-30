@@ -17,7 +17,11 @@ export async function POST(req: Request) {
     const parsed = enquirySchema.safeParse(await limitedJson(req, 16000));
     if (!parsed.success)
       throw new HttpError(400, parsed.error.issues[0].message);
-    const { consent, website, botToken, ...values } = parsed.data;
+    const { consent, website, botToken, offerAmount, ...values } = parsed.data;
+    if (values.kind === "SOURCE")
+      throw new HttpError(400, "Use the source-a-watch form.");
+    if (values.kind === "OFFER" && (!offerAmount || !values.watchId))
+      throw new HttpError(400, "Enter the amount you would like to offer.");
     await verifyBot(botToken, "enquiry");
     if (
       values.watchId &&
@@ -29,7 +33,12 @@ export async function POST(req: Request) {
           process.env.DEMO_MODE !== "true"
             ? { isDemo: false }
             : {}),
-          availability: { in: ["AVAILABLE", "RESERVED"] },
+          availability: {
+            in:
+              values.kind === "OFFER"
+                ? ["AVAILABLE"]
+                : ["AVAILABLE", "RESERVED", "SOLD"],
+          },
         },
       }))
     )
@@ -38,15 +47,22 @@ export async function POST(req: Request) {
         "This timepiece is no longer publicly available.",
       );
     const enquiry = await db.$transaction(async (tx) => {
-      const record = await tx.enquiry.create({ data: values });
+      const record = await tx.enquiry.create({
+        data: { ...values, offerAmount: offerAmount ?? null },
+      });
       const recipients = adminRecipients();
       if (recipients.length)
         await tx.emailOutbox.createMany({
           data: recipients.map((to) => ({
             to,
-            subject: "New customer enquiry",
+            subject:
+              values.kind === "OFFER"
+                ? "New offer: N$ " + offerAmount
+                : "New customer enquiry",
             text:
-              "A customer has enquired about " +
+              (values.kind === "OFFER"
+                ? "A customer has offered N$ " + offerAmount + " for "
+                : "A customer has enquired about ") +
               (values.watchId ? "watch " + values.watchId : "the boutique") +
               ". View the enquiry securely at " +
               process.env.APP_ORIGIN +

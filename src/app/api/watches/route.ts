@@ -7,7 +7,7 @@ const schema = z.object({
   brand: z.string().max(80).optional(),
   condition: z.string().max(40).optional(),
   availability: z
-    .enum(["AVAILABLE", "RESERVED", "All availability"])
+    .enum(["AVAILABLE", "RESERVED", "WITH_SOLD", "All availability"])
     .optional(),
   minPrice: z.coerce.number().nonnegative().max(100000000).optional(),
   maxPrice: z.coerce.number().nonnegative().max(100000000).optional(),

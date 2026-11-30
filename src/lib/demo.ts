@@ -1,11 +1,12 @@
 import { brand } from "@/config/brand";
 import type { SiteContent, Watch } from "./types";
 export const defaultContent: SiteContent = {
-  heroTitle: "TIME IS EVERYTHING.",
-  heroSubtitle: brand.tagline,
-  aboutTitle: "MORE THAN A WATCH. A LEGACY.",
+  heroTitle: "Fine watches, honestly described. Inspected, certified, ready to wear.",
+  heroSubtitle:
+    "Every watch is hand-selected, checked by our watchmaker, serviced where required and certified by Luxury Time Namibia before it is listed. Prices in N$, reserve online, viewings in Windhoek by appointment.",
+  aboutTitle: "Meet Paulo, The Watch Guy",
   aboutText:
-    "Some things deserve to be chosen slowly. We’re creating a more personal place to discover, discuss and pass on exceptional timepieces. Considered design. Clear details. A conversation that starts with you.",
+    "Luxury Time Namibia is run by Paulo in Windhoek, known on Instagram as The Watch Guy. Every watch on this site is hand-selected by him, and you deal with him directly, whether you are buying, selling or looking for something specific.",
   contactEmail: brand.email,
   contactPhone: brand.phone,
   location: brand.location,
@@ -46,10 +47,11 @@ export function filterWatches(watches: Watch[], filters: Filters = {}) {
   const list = watches.filter(
     (w) =>
       w.published &&
-      !["SOLD", "ARCHIVED"].includes(w.availability) &&
+      w.availability !== "ARCHIVED" &&
+      (availability === "WITH_SOLD" || w.availability !== "SOLD") &&
       (chosen === "All brands" || chosen === w.brand) &&
       (condition === "All conditions" || w.condition === condition) &&
-      (availability === "All availability" ||
+      (["All availability", "WITH_SOLD"].includes(availability) ||
         w.availability === availability) &&
       w.price >= minPrice &&
       w.price <= maxPrice &&

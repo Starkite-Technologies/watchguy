@@ -26,6 +26,16 @@ export function watchDto(
     dial: row.dial,
     bracelet: row.bracelet,
     waterResistance: row.waterResistance,
+    bezel: row.bezel,
+    crystal: row.crystal,
+    caseback: row.caseback,
+    calibre: row.calibre,
+    powerReserve: row.powerReserve,
+    paulosNote: row.paulosNote,
+    certificateNumber: row.certificateNumber,
+    depositMode: row.depositMode,
+    depositPercent: row.depositPercent,
+    depositHoldDays: row.depositHoldDays,
     writeUp: row.writeUp,
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
@@ -34,6 +44,9 @@ export function watchDto(
     images: [...row.images]
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((i) => i.imageUrl),
+    imageAlts: [...row.images]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((i) => i.alt || ""),
     imageCount: row._count?.images ?? row.images.length,
     availability: row.availability,
     sellerType: row.sellerType,
@@ -62,7 +75,7 @@ export async function getWatches(): Promise<Watch[]> {
         availability: { in: ["AVAILABLE", "RESERVED"] },
       },
       include: { images: true },
-      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+      orderBy: [{ createdAt: "desc" }],
       take: 12,
     })
   ).map(watchDto);
@@ -78,7 +91,7 @@ export async function getWatch(slug: string) {
       process.env.DEMO_MODE !== "true"
         ? { isDemo: false }
         : {}),
-      availability: { in: ["AVAILABLE", "RESERVED"] },
+      availability: { in: ["AVAILABLE", "RESERVED", "SOLD"] },
     },
     include: { images: true },
   });

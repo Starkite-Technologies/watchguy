@@ -5,15 +5,20 @@ import { getWatches, watchDto, demoEnabled } from "./catalogue";
 import { filterWatches, type Filters } from "./demo";
 
 export type BrandCount = { brand: string; count: number };
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 24;
 
-/** Published, buyable listings (demo rows only when demo mode is on). */
-const visibleWhere = (): Prisma.WatchWhereInput => ({
+/**
+ * Published listings (demo rows only when demo mode is on). Sold watches are
+ * shown only when asked for ("Show sold").
+ */
+const visibleWhere = (withSold = false): Prisma.WatchWhereInput => ({
   published: true,
   ...(process.env.NODE_ENV === "production" && process.env.DEMO_MODE !== "true"
     ? { isDemo: false }
     : {}),
-  availability: { in: ["AVAILABLE", "RESERVED"] },
+  availability: {
+    in: withSold ? ["AVAILABLE", "RESERVED", "SOLD"] : ["AVAILABLE", "RESERVED"],
+  },
 });
 
 function countBrands(brands: string[]): BrandCount[] {
@@ -41,7 +46,9 @@ export async function publicPage(
       page,
     };
   }
-  const where: Prisma.WatchWhereInput = visibleWhere();
+  const where: Prisma.WatchWhereInput = visibleWhere(
+    filters.availability === "WITH_SOLD",
+  );
   if (filters.search)
     where.OR = ["brand", "model", "reference"].map((key) => ({
       [key]: { contains: filters.search, mode: "insensitive" },
@@ -72,6 +79,9 @@ export async function publicPage(
         : filters.sort === "brand-az"
           ? [{ brand: "asc" }, { model: "asc" }, { id: "asc" }]
           : [{ createdAt: "desc" }, { id: "asc" }];
+  // Sold watches go after the ones you can still buy.
+  if (filters.availability === "WITH_SOLD")
+    orderBy.unshift({ soldAt: { sort: "desc", nulls: "first" } });
   const [rows, total, grouped] = await Promise.all([
     db.watch.findMany({
       where,
@@ -120,4 +130,21 @@ export async function relatedWatches(brand: string, excludeId: string) {
     take: 4,
   });
   return rows.map(watchDto);
+}
+
+/** Newest listings for the homepage "New in" row. */
+export async function newIn(count = 8) {
+  return (await publicPage({ sort: "newest" }, 1, count)).watches;
+}
+
+/** Every brand with a published listing (sold ones too), for brand pages. */
+export async function allListedBrands(): Promise<string[]> {
+  if (demoEnabled())
+    return [...new Set((await getWatches()).map((w) => w.brand))].sort();
+  const rows = await db.watch.groupBy({
+    by: ["brand"],
+    where: visibleWhere(true),
+    orderBy: { brand: "asc" },
+  });
+  return rows.map((r) => r.brand);
 }

@@ -30,6 +30,12 @@ enum EnquiryStatus {
  CONTACTED
  CLOSED
 }
+enum OrderStatus {
+ RESERVED
+ PAID
+ EXPIRED
+ CANCELLED
+}
 enum EmailStatus {
  PENDING
  SENDING
@@ -88,8 +94,22 @@ model Watch {
  writeUp String?
  seoTitle String?
  seoDescription String?
+ paulosNote String?
+ bezel String?
+ crystal String?
+ caseback String?
+ calibre String?
+ powerReserve String?
+ certificateNumber String? @unique
+ certifiedAt DateTime?
+ depositMode Boolean @default(false)
+ depositPercent Int @default(10)
+ depositHoldDays Int @default(7)
+ soldAt DateTime?
  images WatchImage[]
  enquiries Enquiry[]
+ orders Order[]
+ alerts AvailabilityAlert[]
  createdAt DateTime @default(now())
  updatedAt DateTime @updatedAt
  @@index([published,availability,featured])
@@ -100,6 +120,7 @@ model WatchImage {
  watchId String @db.Uuid
  watch Watch @relation(fields:[watchId],references:[id],onDelete:Cascade)
  imageUrl String
+ alt String?
  sortOrder Int
  @@unique([watchId,sortOrder])
 }
@@ -147,9 +168,41 @@ model Enquiry {
  email String @map("customerEmail")
  phone String? @map("customerPhone")
  message String
+ kind String @default("ENQUIRY")
+ offerAmount Decimal? @db.Decimal(14,2)
  status EnquiryStatus @default(NEW)
  createdAt DateTime @default(now())
  @@index([status,createdAt])
+}
+model Order {
+ id String @id @default(uuid()) @db.Uuid
+ number Int @unique @default(autoincrement())
+ watchId String @db.Uuid
+ watch Watch @relation(fields:[watchId],references:[id],onDelete:Restrict)
+ name String
+ phone String
+ email String
+ amount Decimal @db.Decimal(14,2)
+ depositAmount Decimal? @db.Decimal(14,2)
+ status OrderStatus @default(RESERVED)
+ expiresAt DateTime
+ termsAcceptedAt DateTime
+ paidAt DateTime?
+ paidById String? @db.Uuid
+ closedAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([status,expiresAt])
+ @@index([watchId])
+}
+model AvailabilityAlert {
+ id String @id @default(uuid()) @db.Uuid
+ watchId String @db.Uuid
+ watch Watch @relation(fields:[watchId],references:[id],onDelete:Cascade)
+ email String
+ createdAt DateTime @default(now())
+ notifiedAt DateTime?
+ @@unique([watchId,email])
 }
 model AdminActivityLog {
  id String @id @default(uuid()) @db.Uuid

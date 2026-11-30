@@ -7,6 +7,8 @@ import {
   productJsonLd,
   jsonLd,
   writeUpFor,
+  writeUpSections,
+  watchName,
 } from "../src/lib/seo";
 
 const ctx = { siteName: "Luxury Time Namibia", location: "Windhoek, Namibia" };
@@ -103,7 +105,14 @@ test("titles and descriptions fit search limits; overrides win", () => {
   const d = seoDescription(sub, ctx);
   assert.ok(d.length <= 158, String(d.length));
   assert.match(d, /N\$ 189,900/);
-  assert.equal(seoTitle({ ...sub, seoTitle: "Custom" }), "Custom");
+  assert.equal(
+    seoTitle({ ...sub, seoTitle: "Custom" }),
+    "Custom | Luxury Time Namibia",
+  );
+  assert.equal(
+    seoTitle({ ...sub, seoTitle: "Mine | Luxury Time Namibia" }),
+    "Mine | Luxury Time Namibia",
+  );
   assert.equal(writeUpFor({ ...sub, writeUp: "Mine" }, ctx), "Mine");
 });
 
@@ -114,4 +123,44 @@ test("product structured data", () => {
   assert.equal(data.mpn, "126610LN");
   assert.equal(data.offers.itemCondition, "https://schema.org/UsedCondition");
   assert.ok(!jsonLd({ a: "</script>" }).includes("</script>"));
+});
+
+test("title always uses the full store name and the reference", () => {
+  assert.equal(
+    seoTitle({ ...sub, model: "Datejust", reference: "16013" }),
+    "Rolex Datejust Ref. 16013 | Pre-owned | Luxury Time Namibia",
+  );
+  // Over 60 characters: the reference stays, "Pre-owned" goes.
+  assert.equal(
+    seoTitle({ ...sub, model: "Day-Date 36", reference: "16013" }),
+    "Rolex Day-Date 36 Ref. 16013 | Luxury Time Namibia",
+  );
+  for (const model of ["Submariner Date", "Cosmograph Daytona Le Mans"])
+    assert.match(seoTitle({ ...sub, model }), /\| Luxury Time Namibia$/);
+  assert.equal(watchName({ ...sub, model: "Day-Date 36", reference: "16013" }), "Rolex Day-Date 36 ref. 16013");
+});
+
+test("write-up is split into the four sections", () => {
+  const sections = writeUpSections(
+    generateWriteUp(
+      { ...sub, calibre: "3235", powerReserve: "70 hours", bezel: "Ceramic", crystal: "Sapphire", movement: "Automatic" },
+      ctx,
+    ),
+  );
+  assert.deepEqual(
+    sections.map((s) => s.heading),
+    ["Overview", "Dial and case", "Movement", "Condition and set"],
+  );
+  const movement = sections[2].paragraphs.join(" ");
+  assert.match(movement, /calibre 3235/);
+  assert.match(movement, /70 hours/);
+  assert.match(sections[1].paragraphs[0], /ceramic bezel and sapphire crystal/);
+  assert.deepEqual(writeUpSections("Plain text\n\nSecond"), [
+    { heading: null, paragraphs: ["Plain text", "Second"] },
+  ]);
+});
+
+test("sold watches are SoldOut in structured data", () => {
+  const data = productJsonLd({ ...sub, availability: "SOLD" }, "https://x.test", ctx);
+  assert.equal(data.offers.availability, "https://schema.org/SoldOut");
 });

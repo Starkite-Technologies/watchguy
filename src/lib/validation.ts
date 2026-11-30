@@ -42,6 +42,41 @@ export const enquirySchema = z.object({
   phone: z.string().max(40).optional(),
   message: text(2000),
   watchId: z.uuid().optional(),
+  kind: z.enum(["ENQUIRY", "OFFER", "SOURCE"]).default("ENQUIRY"),
+  offerAmount: money.optional(),
+  consent: z.literal(true),
+  website: z.string().max(0).optional(),
+  botToken: z.string().optional(),
+});
+const phone = z
+  .string()
+  .trim()
+  .min(7, "Enter a cell or WhatsApp number.")
+  .max(40)
+  .regex(/^[+\d][\d\s()-]{6,}$/, "Enter a valid cell or WhatsApp number.");
+export const reserveSchema = z.object({
+  watchId: z.uuid(),
+  name: text(120),
+  phone,
+  email: z.email("Enter a valid email address.").max(200),
+  terms: z.literal(true, "Please accept the Buyer Terms."),
+  website: z.string().max(0).optional(),
+  botToken: z.string().optional(),
+});
+export const alertSchema = z.object({
+  watchId: z.uuid(),
+  email: z.email("Enter a valid email address.").max(200),
+  website: z.string().max(0).optional(),
+  botToken: z.string().optional(),
+});
+export const sourceSchema = z.object({
+  brand: text(80),
+  model: z.string().trim().max(120).default(""),
+  budget: z.string().trim().max(60).default(""),
+  name: text(120),
+  email: z.email("Enter a valid email address.").max(200),
+  phone: z.string().trim().max(40).default(""),
+  notes: z.string().trim().max(1500).default(""),
   consent: z.literal(true),
   website: z.string().max(0).optional(),
   botToken: z.string().optional(),
@@ -60,6 +95,23 @@ export const watchSchema = z.object({
   dial: z.string().trim().max(100).nullish(),
   bracelet: z.string().trim().max(100).nullish(),
   waterResistance: z.string().trim().max(40).nullish(),
+  bezel: z.string().trim().max(100).nullish(),
+  crystal: z.string().trim().max(100).nullish(),
+  caseback: z.string().trim().max(100).nullish(),
+  calibre: z.string().trim().max(60).nullish(),
+  powerReserve: z.string().trim().max(40).nullish(),
+  paulosNote: z.string().trim().max(400).nullish(),
+  certificateNumber: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .max(40)
+    .nullish()
+    .transform((v) => v || null),
+  depositMode: z.boolean().default(false),
+  depositPercent: z.coerce.number().int().min(1).max(100).default(10),
+  depositHoldDays: z.coerce.number().int().min(1).max(60).default(7),
+  imageAlts: z.array(z.string().trim().max(140)).max(8).default([]),
   writeUp: z.string().trim().max(6000).nullish(),
   seoTitle: z.string().trim().max(70).nullish(),
   seoDescription: z.string().trim().max(170).nullish(),
