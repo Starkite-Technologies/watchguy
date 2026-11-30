@@ -38,8 +38,10 @@ export type SeoContext = { siteName: string; location: string };
 
 const clean = (value?: string | null) => (value || "").trim();
 const formatPrice = (amount: number) =>
-  "N$ " +
-  new Intl.NumberFormat("en-NA", { maximumFractionDigits: 0 }).format(amount);
+  amount > 0
+    ? "N$ " +
+      new Intl.NumberFormat("en-NA", { maximumFractionDigits: 0 }).format(amount)
+    : "Price on request";
 
 /** "a" or "an" for the word that follows. */
 const article = (word: string) =>
@@ -158,7 +160,9 @@ export function generateWriteUp(w: Listing, ctx: SeoContext) {
       ? " This watch has been sold."
       : w.availability === "RESERVED"
         ? " It is currently reserved."
-        : ` The price is ${formatPrice(w.price)}.`;
+        : w.price > 0
+          ? ` The price is ${formatPrice(w.price)}.`
+          : " Price on request.";
   sections.push(["Overview", opener + age + owner + price]);
 
   // Dial and case
@@ -267,8 +271,9 @@ export function productJsonLd(
     offers: {
       "@type": "Offer",
       url,
-      price: w.price.toFixed(2),
-      priceCurrency: w.currency || "NAD",
+      ...(w.price > 0
+        ? { price: w.price.toFixed(2), priceCurrency: w.currency || "NAD" }
+        : {}),
       itemCondition: "https://schema.org/UsedCondition",
       availability:
         w.availability === "SOLD"

@@ -52,6 +52,11 @@ export async function reserveWatch(input: ReserveInput) {
       where: { id: input.watchId, ...liveWatch() },
     });
     if (!watch) throw new HttpError(404, "This watch is no longer listed.");
+    if (!(Number(watch.price) > 0))
+      throw new HttpError(
+        409,
+        "This watch is priced on request. Please contact us on WhatsApp or by email.",
+      );
     const flipped = await tx.watch.updateMany({
       where: { id: watch.id, availability: "AVAILABLE" },
       data: { availability: "RESERVED" },

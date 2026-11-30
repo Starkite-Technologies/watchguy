@@ -10,6 +10,7 @@ import {
   Search,
   MessageCircle,
   House,
+  Sparkles,
 } from "lucide-react";
 import { brand } from "@/config/brand";
 import {
@@ -133,6 +134,12 @@ export function Header() {
               <Link href="/" className="menu-home">
                 <House size={16} aria-hidden="true" />
                 Home
+              </Link>
+            </DialogClose>
+            <DialogClose asChild>
+              <Link href="/collection?sort=newest" className="menu-new">
+                <Sparkles size={16} aria-hidden="true" />
+                New arrivals
               </Link>
             </DialogClose>
             {NAV.map(([href, label], i) => (

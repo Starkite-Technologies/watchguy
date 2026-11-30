@@ -160,8 +160,8 @@ export default async function Home() {
         <section className="story-section" aria-labelledby="about-paulo">
           <div className="story-image">
             <img
-              src="/images/chrono.webp"
-              alt="A pre-owned chronograph on the bench"
+              src="/images/story.webp"
+              alt="Breitling Chronomat 44 in steel and rose gold, on the wrist"
               loading="lazy"
             />
           </div>

@@ -1,7 +1,11 @@
 # Visual assets
 
-Images in `public/images/` (`hero.webp`, `dress.webp`, `diver.webp`, `chrono.webp`) are unbranded illustrative images optimised to WebP for this project. They are not photographs of real inventory or of any branded model.
+All watch photographs are Luxury Time Namibia's own stock photos.
 
-Replace them with Luxury Time Namibia's own or licensed photographs as they become available. Actual listings always use photographs uploaded through the admin studio.
+- `public/images/hero.webp`: homepage, menu and About banner (Breitling Navitimer 01 on a dark background, 1800x1000).
+- `public/images/story.webp`: homepage "About us" picture (Breitling Chronomat 44 on the wrist).
+- `public/images/stock/`: listing photos, squared on a matching background, max 1400px.
+
+New listing photos are uploaded through the admin studio and stored in Supabase Storage.
 
 Brand files (logos, seal, app icons) live in `public/brand/`.

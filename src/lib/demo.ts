@@ -12,6 +12,7 @@ export const defaultContent: SiteContent = {
   location: brand.location,
 };
 export function money(price: number, _currency = "NAD") {
+  if (!(price > 0)) return "Price on request";
   return (
     "N$ " +
     new Intl.NumberFormat("en-NA", {
