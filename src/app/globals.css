@@ -6767,3 +6767,180 @@ summary,
     white-space: nowrap;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Language and currency
+   ------------------------------------------------------------------------- */
+.locale-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+}
+.locale-button:hover {
+  border-color: currentColor;
+}
+.locale-dialog {
+  width: min(560px, calc(100% - 28px)) !important;
+  padding: 30px !important;
+}
+.locale-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 18px;
+}
+.locale-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.locale-grid fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.locale-grid legend {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.locale-grid button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.locale-grid button[aria-pressed="true"] {
+  border-color: var(--green, #0b3d2e);
+  font-weight: 600;
+}
+.locale-grid button svg {
+  margin-left: auto;
+  color: var(--gold);
+}
+.locale-symbol {
+  display: inline-block;
+  min-width: 34px;
+  font-weight: 600;
+}
+.locale-note {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  color: var(--muted);
+  margin: 18px 0 16px !important;
+}
+.locale-done {
+  width: 100%;
+  justify-content: center;
+}
+@media (max-width: 520px) {
+  .locale-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+.menu-prefs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 22px;
+}
+.menu-prefs .locale-button {
+  height: 40px;
+  padding: 0 14px;
+}
+.lt-price-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin: -6px 0 14px;
+}
+/* Phones: globe + language code; the theme switch moves into the menu. */
+@media (max-width: 640px) {
+  .header-actions > .theme-toggle {
+    display: none !important;
+  }
+  .header-actions > .locale-button {
+    height: 36px;
+    padding: 0 8px;
+    margin: 0 4px;
+    border-color: transparent;
+    gap: 4px;
+  }
+  .header-actions > .locale-button span {
+    font-size: 11px;
+  }
+  .site-header .brand-logo.horizontal img {
+    width: min(170px, calc(100vw - 268px)) !important;
+  }
+}
+
+/* With the language button the full desktop menu needs about 1600px;
+   below that the menu button is used (all languages). */
+@media (max-width: 1599px) {
+  .desktop-nav,
+  .header-contact {
+    display: none !important;
+  }
+  .mobile-menu-button {
+    display: inline-grid !important;
+    place-items: center;
+  }
+}
+/* Long sort labels (e.g. Portuguese) wrap instead of widening the page. */
+.lt-toolbar {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.lt-toolbar-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.lt-sort {
+  min-width: 0;
+  max-width: 100%;
+}
+.lt-sort select {
+  max-width: min(260px, 60vw);
+  text-overflow: ellipsis;
+}
+/* Afrikaans, Portuguese and French menu labels are longer: they use the
+   menu button up to 1920px. */
+@media (max-width: 1919px) {
+  html[lang^="af"] .desktop-nav,
+  html[lang^="af"] .header-contact,
+  html[lang^="pt"] .desktop-nav,
+  html[lang^="pt"] .header-contact,
+  html[lang^="fr"] .desktop-nav,
+  html[lang^="fr"] .header-contact {
+    display: none !important;
+  }
+  html[lang^="af"] .mobile-menu-button,
+  html[lang^="pt"] .mobile-menu-button,
+  html[lang^="fr"] .mobile-menu-button {
+    display: inline-grid !important;
+    place-items: center;
+  }
+}

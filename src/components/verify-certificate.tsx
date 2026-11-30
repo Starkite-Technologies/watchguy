@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "./locale";
 import Link from "next/link";
 import { useState } from "react";
 import { BadgeCheck, LoaderCircle, SearchX } from "lucide-react";
@@ -19,6 +20,7 @@ export function VerifyCertificate() {
   const [working, setWorking] = useState(false),
     [error, setError] = useState(""),
     [result, setResult] = useState<Result | null>(null);
+  const t = useT();
   return (
     <div className="verify">
       <form
@@ -42,7 +44,7 @@ export function VerifyCertificate() {
             setError(
               err instanceof Error && err.message
                 ? err.message
-                : "The check could not be completed.",
+                : t("The check could not be completed."),
             );
           } finally {
             setWorking(false);
@@ -50,7 +52,7 @@ export function VerifyCertificate() {
         }}
       >
         <label>
-          Certificate number
+          {t("Certificate number")}
           <div className="lt-notify-row">
             <input
               name="number"
@@ -58,10 +60,10 @@ export function VerifyCertificate() {
               minLength={3}
               maxLength={40}
               autoComplete="off"
-              placeholder="As printed on your certificate"
+              placeholder={t("As printed on your certificate")}
             />
             <button className="lt-button" disabled={working}>
-              {working ? <LoaderCircle size={15} className="spin" /> : "Verify"}
+              {working ? <LoaderCircle size={15} className="spin" /> : t("Verify")}
             </button>
           </div>
         </label>
@@ -76,16 +78,20 @@ export function VerifyCertificate() {
           <div className="verify-result ok">
             <BadgeCheck size={24} aria-hidden="true" />
             <div>
-              <strong>Certificate {result.number} is genuine.</strong>
+              <strong>
+                {t("Certificate {n} is genuine.", { n: result.number })}
+              </strong>
               <p>
-                Issued by Luxury Time Namibia for a {result.watch}
+                {t("Issued by Luxury Time Namibia for a {watch}", {
+                  watch: result.watch,
+                })}
                 {result.year ? ` (${result.year})` : ""}
                 {result.certifiedAt
                   ? `, on ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Windhoek" }).format(new Date(result.certifiedAt))}`
                   : ""}
                 .
               </p>
-              {result.url && <Link href={result.url}>View the listing</Link>}
+              {result.url && <Link href={result.url}>{t("View the listing")}</Link>}
             </div>
           </div>
         )}
@@ -93,10 +99,11 @@ export function VerifyCertificate() {
           <div className="verify-result">
             <SearchX size={24} aria-hidden="true" />
             <div>
-              <strong>No certificate found with that number.</strong>
+              <strong>{t("No certificate found with that number.")}</strong>
               <p>
-                Check the number and try again, or contact us and we will look
-                into it.
+                {t(
+                  "Check the number and try again, or contact us and we will look into it.",
+                )}
               </p>
             </div>
           </div>

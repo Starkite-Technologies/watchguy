@@ -8,6 +8,9 @@ import "./globals.css";
 import { themeScript } from "@/components/theme-toggle";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { NavProgress } from "@/components/nav-progress";
+import { LocaleProvider } from "@/components/locale";
+import { getLocale } from "@/lib/locale-server";
+import { localeOf } from "@/lib/i18n";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -44,22 +47,25 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getLocale();
   return (
-    <html lang="en-NA" suppressHydrationWarning>
+    <html lang={localeOf(locale.lang)} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        {children}
-        <WhatsAppFloat />
-        <Suspense fallback={null}>
-          <NavProgress />
-        </Suspense>
+        <LocaleProvider value={locale}>
+          {children}
+          <WhatsAppFloat />
+          <Suspense fallback={null}>
+            <NavProgress />
+          </Suspense>
+        </LocaleProvider>
       </body>
     </html>
   );

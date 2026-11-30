@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
+import { LocaleSwitcher, useT } from "./locale";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -70,6 +71,7 @@ export function Header() {
   const path = usePathname(),
     [scrolled, setScrolled] = useState(false),
     [open, setOpen] = useState(false);
+  const t = useT();
   useEffect(() => {
     // On the homepage the header stays transparent over the hero photo.
     const update = () => {
@@ -93,7 +95,7 @@ export function Header() {
               href={href}
               aria-current={path.startsWith(href) ? "page" : undefined}
             >
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>
@@ -101,22 +103,23 @@ export function Header() {
           <Link
             href="/"
             className="header-home"
-            aria-label="Home"
+            aria-label={t("Home")}
             aria-current={path === "/" ? "page" : undefined}
           >
             <House size={18} />
           </Link>
+          <LocaleSwitcher />
           <ThemeToggle />
-          <Link href="/collection?focus=search" aria-label="Search watches">
+          <Link href="/collection?focus=search" aria-label={t("Search watches")}>
             <Search size={18} />
           </Link>
           <Link href="/contact" className="header-contact">
-            Contact us <ArrowUpRight size={16} />
+            {t("Contact us")} <ArrowUpRight size={16} />
           </Link>
           <button
             className="mobile-menu-button"
             onClick={() => setOpen(true)}
-            aria-label="Open navigation"
+            aria-label={t("Open navigation")}
           >
             <Menu size={22} />
           </button>
@@ -124,43 +127,47 @@ export function Header() {
       </header>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="mobile-menu-dialog">
-          <DialogTitle className="sr-only">Navigation</DialogTitle>
+          <DialogTitle className="sr-only">{t("Navigation")}</DialogTitle>
           <DialogDescription className="sr-only">
-            Explore the boutique
+            {t("Explore the boutique")}
           </DialogDescription>
           <Logo dark />
           <nav aria-label="Mobile navigation">
             <DialogClose asChild>
               <Link href="/" className="menu-home">
                 <House size={16} aria-hidden="true" />
-                Home
+                {t("Home")}
               </Link>
             </DialogClose>
             <DialogClose asChild>
               <Link href="/collection?sort=newest" className="menu-new">
                 <Sparkles size={16} aria-hidden="true" />
-                New arrivals
+                {t("New arrivals")}
               </Link>
             </DialogClose>
             {NAV.map(([href, label], i) => (
               <DialogClose asChild key={href}>
                 <Link href={href}>
                   <span>0{i + 1}</span>
-                  {label}
+                  {t(label)}
                   <ArrowUpRight size={23} />
                 </Link>
               </DialogClose>
             ))}
           </nav>
-          <span className="eyebrow">{brand.address}</span>
+          <div className="menu-prefs">
+            <LocaleSwitcher className="in-menu" />
+            <ThemeToggle />
+          </div>
+          <span className="eyebrow">{t(brand.address)}</span>
           {/* Beside the menu panel: the homepage watch, like TAG Heuer's menu.
               Clicking it goes to the homepage. */}
           <DialogClose asChild>
-            <Link href="/" className="menu-visual" aria-label="Go to the homepage">
+            <Link href="/" className="menu-visual" aria-label={t("Go to the homepage")}>
               <img src={brand.heroImage} alt="" />
               <span>
-                Fine watches, honestly described.
-                <small>Browse the collection</small>
+                {t("Fine watches, honestly described.")}
+                <small>{t("Browse the collection")}</small>
               </span>
             </Link>
           </DialogClose>
@@ -170,16 +177,17 @@ export function Header() {
   );
 }
 export function Footer() {
+  const t = useT();
   const whatsapp = brand.whatsapp.replace(/\D/g, "");
   return (
     <footer className="site-footer">
       <div className="footer-intro">
         <div>
-          <span className="eyebrow">A PERSONAL CONNECTION</span>
+          <span className="eyebrow">{t("A PERSONAL CONNECTION")}</span>
           <h2>
-            Good things begin
+            {t("Good things begin")}
             <br />
-            with a <em>conversation.</em>
+            {t("with a")} <em>{t("conversation.")}</em>
           </h2>
         </div>
         <Link
@@ -187,7 +195,7 @@ export function Footer() {
           className="footer-chat"
         >
           {whatsapp ? <MessageCircle size={20} /> : null}
-          <span>{whatsapp ? "Chat on WhatsApp" : "Let’s talk time"}</span>
+          <span>{whatsapp ? t("Chat on WhatsApp") : t("Let’s talk time")}</span>
           <ArrowUpRight size={25} />
         </Link>
       </div>
@@ -195,9 +203,9 @@ export function Footer() {
         <div>
           <Logo stacked />
           <p>
-            {brand.tagline}
+            {t(brand.tagline)}
             <br />
-            {brand.address}
+            {t(brand.address)}
           </p>
           <p className="footer-contact">
             <a href={"mailto:" + brand.email}>{brand.email}</a>
@@ -206,17 +214,17 @@ export function Footer() {
           </p>
         </div>
         <div className="footer-links">
-          <span>EXPLORE</span>
-          <Link href="/">Home</Link>
+          <span>{t("EXPLORE")}</span>
+          <Link href="/">{t("Home")}</Link>
           {NAV.map(([href, label]) => (
             <Link key={href} href={href}>
-              {label}
+              {t(label)}
             </Link>
           ))}
-          <Link href="/authenticate#verify">Verify a certificate</Link>
+          <Link href="/authenticate#verify">{t("Verify a certificate")}</Link>
         </div>
         <div className="footer-links">
-          <span>FOLLOW US</span>
+          <span>{t("FOLLOW US")}</span>
           <a href={brand.instagram} target="_blank" rel="noopener noreferrer">
             Instagram{" "}
             <span className="footer-handle">{brand.instagramHandle}</span>{" "}
@@ -226,9 +234,9 @@ export function Footer() {
             Facebook <ArrowUpRight size={12} />
           </a>
           <p>
-            Considered timepieces.
+            {t("Considered timepieces.")}
             <br />
-            Personal connections.
+            {t("Personal connections.")}
           </p>
         </div>
       </div>
@@ -237,16 +245,16 @@ export function Footer() {
           © {new Date().getFullYear()} {brand.name}
         </span>
         <div>
-          <Link href="/buyer-terms">Buyer terms</Link>
-          <Link href="/privacy">Privacy policy</Link>
-          <Link href="/terms">Terms & conditions</Link>
+          <Link href="/buyer-terms">{t("Buyer terms")}</Link>
+          <Link href="/privacy">{t("Privacy policy")}</Link>
+          <Link href="/terms">{t("Terms & conditions")}</Link>
           <a
             href="https://www.starkitetechnologies.com/"
             target="_blank"
             rel="noopener"
             className="footer-credit"
           >
-            Designed by Starkite Technologies
+            {t("Designed by Starkite Technologies")}
           </a>
         </div>
       </div>
@@ -289,21 +297,23 @@ const SELL_STEPS = [
 
 /** "Selling a watch?" with the four steps. Used on the homepage and About. */
 export function SellBanner() {
+  const t = useT();
   return (
     <section className="sell-banner section-wrap" aria-labelledby="sell">
       <div>
-        <SectionLabel>SELL OR TRADE</SectionLabel>
+        <SectionLabel>{t("SELL OR TRADE")}</SectionLabel>
         <h2 id="sell">
-          Selling a watch?
+          {t("Selling a watch?")}
           <br />
-          <em>Four simple steps.</em>
+          <em>{t("Four simple steps.")}</em>
         </h2>
         <p>
-          Send us photos and the reference number and we will come back to you
-          with a price.
+          {t(
+            "Send us photos and the reference number and we will come back to you with a price.",
+          )}
         </p>
         <Link className="button button-dark" href="/sell">
-          Sell or trade your watch <ArrowUpRight size={17} />
+          {t("Sell or trade your watch")} <ArrowUpRight size={17} />
         </Link>
       </div>
       <ol className="sell-steps">
@@ -311,8 +321,8 @@ export function SellBanner() {
           <li key={title}>
             <span>0{i + 1}</span>
             <div>
-              <h3>{title}</h3>
-              <p>{copy}</p>
+              <h3>{t(title)}</h3>
+              <p>{t(copy)}</p>
             </div>
           </li>
         ))}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, LoaderCircle } from "lucide-react";
 import { BotCheck } from "./bot-check";
+import { useT } from "./locale";
 export function EnquiryForm({
   watchId,
   watchName,
@@ -16,14 +17,16 @@ export function EnquiryForm({
     [sent, setSent] = useState(false),
     [token, setToken] = useState(""),
     [key, setKey] = useState(0);
+  const t = useT();
   if (sent)
     return (
       <div className="form-success">
         <Check size={35} />
-        <h2>A conversation has begun.</h2>
+        <h2>{t("A conversation has begun.")}</h2>
         <p>
-          Your enquiry has been saved for our team. We’ll be in touch using the
-          details you provided.
+          {t(
+            "Your enquiry has been saved for our team. We’ll be in touch using the details you provided.",
+          )}
         </p>
       </div>
     );
@@ -57,7 +60,7 @@ export function EnquiryForm({
           setError(
             error instanceof Error
               ? error.message
-              : "We could not send your enquiry.",
+              : t("We could not send your enquiry."),
           );
           setToken("");
           setKey((k) => k + 1);
@@ -68,11 +71,11 @@ export function EnquiryForm({
     >
       <div className="form-grid">
         <label>
-          Your name
+          {t("Your name")}
           <input name="name" required maxLength={120} autoComplete="name" />
         </label>
         <label>
-          Email address
+          {t("Email address")}
           <input
             name="email"
             type="email"
@@ -83,11 +86,11 @@ export function EnquiryForm({
         </label>
       </div>
       <label>
-        Phone number (optional)
+        {t("Phone number (optional)")}
         <input name="phone" type="tel" maxLength={40} autoComplete="tel" />
       </label>
       <label>
-        Your message
+        {t("Your message")}
         <textarea
           name="message"
           rows={4}
@@ -96,9 +99,10 @@ export function EnquiryForm({
           defaultValue={
             initialMessage ??
             (watchName
-              ? "Hello, I’m interested in " +
-                watchName +
-                ". Please confirm availability, condition and the next steps."
+              ? t(
+                  "Hello, I’m interested in {name}. Please confirm availability, condition and the next steps.",
+                  { name: watchName },
+                )
               : "")
           }
         />
@@ -113,8 +117,8 @@ export function EnquiryForm({
         />
       </div>
       <label className="checkbox-label">
-        <input name="consent" type="checkbox" required />I consent to being
-        contacted about this enquiry and accept the privacy policy.
+        <input name="consent" type="checkbox" required />
+        {t("I consent to being contacted about this enquiry and accept the privacy policy.")}
       </label>
       <BotCheck key={key} action="enquiry" onToken={setToken} />
       {error && (
@@ -125,11 +129,11 @@ export function EnquiryForm({
       <button disabled={working} className="button button-dark">
         {working ? (
           <>
-            Sending <LoaderCircle size={16} className="spin" />
+            {t("Sending")} <LoaderCircle size={16} className="spin" />
           </>
         ) : (
           <>
-            Send enquiry <ArrowUpRight size={16} />
+            {t("Send enquiry")} <ArrowUpRight size={16} />
           </>
         )}
       </button>

@@ -1,4 +1,5 @@
 "use client";
+import { useT, usePrice } from "./locale";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -29,6 +30,8 @@ export function WatchCard({
   watch: Watch;
   index?: number;
 }) {
+  const t = useT();
+  const price = usePrice();
   const href = "/watches/" + watch.slug;
   const photos = watch.imageCount ?? watch.images.length;
   const badge =
@@ -43,8 +46,8 @@ export function WatchCard({
           : null;
   const extras = [
     watch.year ? String(watch.year) : "",
-    watch.condition,
-    watch.box && watch.papers ? "Box and papers" : watch.box ? "Box" : "",
+    t(watch.condition),
+    watch.box && watch.papers ? t("Box and papers") : watch.box ? t("Box") : "",
   ].filter(Boolean);
   return (
     <article
@@ -53,28 +56,28 @@ export function WatchCard({
       <Link
         className="lt-card-photo"
         href={href}
-        aria-label={"View " + watch.brand + " " + watch.model}
+        aria-label={t("View {name}", { name: watch.brand + " " + watch.model })}
       >
         {watch.images[0] ? (
           <img
             src={watch.images[0]}
             alt={
               watch.demo
-                ? "Sample image for " + watch.model
+                ? t("Sample image for {model}", { model: watch.model })
                 : photoAlt(watch, 0)
             }
             loading={index < 4 ? "eager" : "lazy"}
           />
         ) : (
-          <span className="lt-card-nophoto">Photo coming soon</span>
+          <span className="lt-card-nophoto">{t("Photo coming soon")}</span>
         )}
         {badge && (
           <span className={"lt-badge lt-badge-" + badge.tone}>
-            {badge.text}
+            {t(badge.text)}
           </span>
         )}
         {photos > 1 && (
-          <span className="lt-photo-count" aria-label={photos + " photos"}>
+          <span className="lt-photo-count" aria-label={t("{n} photos", { n: photos })}>
             <Camera size={13} aria-hidden="true" /> {photos}
           </span>
         )}
@@ -85,13 +88,13 @@ export function WatchCard({
           <Link href={href}>
             {watch.model}
             {watch.reference && (
-              <span className="lt-card-ref"> Ref. {watch.reference}</span>
+              <span className="lt-card-ref"> {t("Ref.")} {watch.reference}</span>
             )}
           </Link>
         </h3>
         <p className="lt-card-meta">{extras.join(" · ")}</p>
         <p className="lt-card-price">
-          {watch.availability === "SOLD" ? "Sold" : money(watch.price)}
+          {watch.availability === "SOLD" ? t("Sold") : price(watch.price)}
         </p>
       </div>
     </article>
@@ -134,6 +137,7 @@ export function Catalogue({
     [shown, setShown] = useState(compact ? 8 : 24),
     [panelOpen, setPanelOpen] = useState(false),
     input = useRef<HTMLInputElement>(null);
+  const t = useT();
   useEffect(() => {
     if (focusSearch) input.current?.focus();
   }, [focusSearch]);
@@ -165,7 +169,7 @@ export function Catalogue({
         });
         const result = await response.json();
         if (!response.ok)
-          throw new Error(result.error || "The watches couldn't be loaded.");
+          throw new Error(result.error || t("The watches couldn't be loaded."));
         setRows((previous) =>
           page === 1 ? result.watches : [...previous, ...result.watches],
         );
@@ -179,7 +183,7 @@ export function Catalogue({
       } catch (error) {
         if (!controller.signal.aborted)
           setLoadError(
-            error instanceof Error ? error.message : "Try again in a moment.",
+            error instanceof Error ? error.message : t("Try again in a moment."),
           );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -234,13 +238,14 @@ export function Catalogue({
       ))}
       {!visible.length && (
         <div className="lt-empty">
-          <h3>No watches match those filters</h3>
+          <h3>{t("No watches match those filters")}</h3>
           <p>
-            Try a different brand or price range. New watches are listed
-            regularly.
+            {t(
+              "Try a different brand or price range. New watches are listed regularly.",
+            )}
           </p>
           <button className="lt-button" onClick={clear}>
-            Clear filters
+            {t("Clear filters")}
           </button>
         </div>
       )}
@@ -253,7 +258,7 @@ export function Catalogue({
         {grid}
         <div className="lt-more">
           <Link href="/collection" className="lt-link">
-            Browse all watches <ArrowRight size={16} aria-hidden="true" />
+            {t("Browse all watches")} <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </>
@@ -263,14 +268,14 @@ export function Catalogue({
     <div className="lt-browse">
       <aside
         className={"lt-sidebar " + (panelOpen ? "open" : "")}
-        aria-label="Filters"
+        aria-label={t("Filters")}
       >
         <div className="lt-sidebar-head">
-          <h2>Filters</h2>
+          <h2>{t("Filters")}</h2>
           <button
             className="lt-icon-button"
             onClick={() => setPanelOpen(false)}
-            aria-label="Close filters"
+            aria-label={t("Close filters")}
           >
             <X size={18} />
           </button>
@@ -281,17 +286,17 @@ export function Catalogue({
             ref={input}
             value={filters.search}
             onChange={(e) => set("search", e.target.value)}
-            placeholder="Brand, model or reference"
-            aria-label="Search watches"
+            placeholder={t("Brand, model or reference")}
+            aria-label={t("Search watches")}
           />
           {filters.search && (
-            <button onClick={() => set("search", "")} aria-label="Clear search">
+            <button onClick={() => set("search", "")} aria-label={t("Clear search")}>
               <X size={14} />
             </button>
           )}
         </label>
         <section className="lt-filter-group">
-          <h3>Shop by brand</h3>
+          <h3>{t("Shop by brand")}</h3>
           <ul className="lt-brand-list">
             <li>
               <button
@@ -299,7 +304,7 @@ export function Catalogue({
                 aria-pressed={filters.brand === "All brands"}
                 onClick={() => set("brand", "All brands")}
               >
-                All brands <span>{totalAll}</span>
+                {t("All brands")} <span>{totalAll}</span>
               </button>
             </li>
             {counts.map((b) => (
@@ -316,26 +321,28 @@ export function Catalogue({
           </ul>
         </section>
         <section className="lt-filter-group">
-          <h3>Condition</h3>
+          <h3>{t("Condition")}</h3>
           <select
-            aria-label="Condition"
+            aria-label={t("Condition")}
             value={filters.condition}
             onChange={(e) => set("condition", e.target.value)}
           >
-            <option>All conditions</option>
+            <option value="All conditions">{t("All conditions")}</option>
             {CONDITIONS.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {t(c)}
+              </option>
             ))}
           </select>
         </section>
         <section className="lt-filter-group">
-          <h3>Price (N$)</h3>
+          <h3>{t("Price (N$)")}</h3>
           <div className="lt-price-range">
             <input
               type="number"
               min="0"
               inputMode="numeric"
-              aria-label="Minimum price"
+              aria-label={t("Minimum price")}
               value={filters.minPrice ?? ""}
               onChange={(e) =>
                 set(
@@ -343,14 +350,14 @@ export function Catalogue({
                   e.target.value ? Number(e.target.value) : undefined,
                 )
               }
-              placeholder="Min"
+              placeholder={t("Min")}
             />
             <span aria-hidden="true">–</span>
             <input
               type="number"
               min="0"
               inputMode="numeric"
-              aria-label="Maximum price"
+              aria-label={t("Maximum price")}
               value={filters.maxPrice ?? ""}
               onChange={(e) =>
                 set(
@@ -358,23 +365,23 @@ export function Catalogue({
                   e.target.value ? Number(e.target.value) : undefined,
                 )
               }
-              placeholder="Max"
+              placeholder={t("Max")}
             />
           </div>
         </section>
         <section className="lt-filter-group">
-          <h3>More</h3>
+          <h3>{t("More")}</h3>
           <label className="lt-check">
             <input
               type="checkbox"
               checked={!!filters.boxPapers}
               onChange={(e) => set("boxPapers", e.target.checked)}
             />
-            Box and papers
+            {t("Box and papers")}
           </label>
         </section>
         <section className="lt-filter-group">
-          <h3>Status</h3>
+          <h3>{t("Status")}</h3>
           {(
             [
               ["All availability", "Available and reserved"],
@@ -389,27 +396,29 @@ export function Catalogue({
                 checked={filters.availability === value}
                 onChange={() => set("availability", value)}
               />
-              {label}
+              {t(label)}
             </label>
           ))}
         </section>
         {active > 0 && (
           <button className="lt-clear" onClick={clear}>
-            Clear all filters
+            {t("Clear all filters")}
           </button>
         )}
         <button
           className="lt-button lt-sidebar-done"
           onClick={() => setPanelOpen(false)}
         >
-          Show {count} {count === 1 ? "watch" : "watches"}
+          {count === 1
+            ? t("Show 1 watch")
+            : t("Show {n} watches", { n: count })}
         </button>
       </aside>
       <div className="lt-results">
         <div className="lt-toolbar">
           <p className="lt-count" aria-live="polite">
-            {count} {count === 1 ? "result" : "results"}
-            {loading ? " · updating" : ""}
+            {count === 1 ? t("1 result") : t("{n} results", { n: count })}
+            {loading ? " · " + t("updating") : ""}
           </p>
           <div className="lt-toolbar-actions">
             <button
@@ -417,18 +426,18 @@ export function Catalogue({
               onClick={() => setPanelOpen(true)}
               aria-expanded={panelOpen}
             >
-              <SlidersHorizontal size={15} aria-hidden="true" /> Filters
+              <SlidersHorizontal size={15} aria-hidden="true" /> {t("Filters")}
               {active > 0 && <span className="lt-dot">{active}</span>}
             </button>
             <label className="lt-sort">
-              <span>Sort</span>
+              <span>{t("Sort")}</span>
               <select
                 value={filters.sort}
                 onChange={(e) => set("sort", e.target.value)}
               >
                 {SORTS.map(([value, label]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </option>
                 ))}
               </select>
@@ -450,13 +459,13 @@ export function Catalogue({
                 remote ? setPage((p) => p + 1) : setShown((n) => n + 24)
               }
             >
-              Show more watches <Plus size={15} aria-hidden="true" />
+              {t("Show more watches")} <Plus size={15} aria-hidden="true" />
             </button>
           </div>
         )}
         {watches.some((w) => w.demo) && (
           <p className="lt-demo-note">
-            Demo listings with illustrative photos, for preview only.
+            {t("Demo listings with illustrative photos, for preview only.")}
           </p>
         )}
       </div>

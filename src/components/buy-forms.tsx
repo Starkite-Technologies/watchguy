@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowUpRight, Bell, Check, LoaderCircle } from "lucide-react";
 import { BotCheck } from "./bot-check";
 import { money } from "@/lib/demo";
+import { useT } from "./locale";
 
 /** Shared submit logic: JSON POST, bot check, honeypot, error message. */
 function useSubmit(action: string) {
@@ -11,6 +12,7 @@ function useSubmit(action: string) {
     [error, setError] = useState(""),
     [token, setToken] = useState(""),
     [botKey, setBotKey] = useState(0);
+  const t = useT();
   async function submit<T>(url: string, body: Record<string, unknown>) {
     setWorking(true);
     setError("");
@@ -21,10 +23,10 @@ function useSubmit(action: string) {
         body: JSON.stringify({ ...body, botToken: token }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Please try again.");
+      if (!response.ok) throw new Error(data.error || t("Please try again."));
       return data as T;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Please try again.");
+      setError(e instanceof Error ? e.message : t("Please try again."));
       setToken("");
       setBotKey((k) => k + 1);
       return null;
@@ -97,44 +99,47 @@ export function ReserveForm({
 }) {
   const { working, submit, extras } = useSubmit("reserve");
   const [order, setOrder] = useState<Order | null>(null);
+  const t = useT();
   if (order) {
     const due = order.deposit ?? order.amount;
     const bank = order.bank;
     return (
       <div className="lt-proforma" role="status">
         <Check size={30} aria-hidden="true" />
-        <h2>Reserved for you</h2>
+        <h2>{t("Reserved for you")}</h2>
         <p>
-          The {order.watchName} is held for you until{" "}
-          <strong>{when(order.expiresAt)}</strong> (Windhoek time). We have
-          emailed you this pro-forma invoice.
+          {t("The {name} is held for you until", { name: order.watchName })}{" "}
+          <strong>{when(order.expiresAt)}</strong>{" "}
+          {t("(Windhoek time). We have emailed you this pro-forma invoice.")}
         </p>
         <dl>
           <div>
-            <dt>Order reference</dt>
+            <dt>{t("Order reference")}</dt>
             <dd>{order.reference}</dd>
           </div>
           <div>
-            <dt>{order.deposit !== null ? "Deposit to pay now" : "Amount to pay"}</dt>
+            <dt>
+              {order.deposit !== null ? t("Deposit to pay now") : t("Amount to pay")}
+            </dt>
             <dd>{money(due)}</dd>
           </div>
           {bank.bankName && bank.accountNumber ? (
             <>
               <div>
-                <dt>Bank</dt>
+                <dt>{t("Bank")}</dt>
                 <dd>{bank.bankName}</dd>
               </div>
               <div>
-                <dt>Account name</dt>
+                <dt>{t("Account name")}</dt>
                 <dd>{bank.accountName}</dd>
               </div>
               <div>
-                <dt>Account number</dt>
+                <dt>{t("Account number")}</dt>
                 <dd>{bank.accountNumber}</dd>
               </div>
               {bank.branchCode && (
                 <div>
-                  <dt>Branch code</dt>
+                  <dt>{t("Branch code")}</dt>
                   <dd>{bank.branchCode}</dd>
                 </div>
               )}
@@ -147,18 +152,20 @@ export function ReserveForm({
             </>
           ) : (
             <div>
-              <dt>Bank details</dt>
-              <dd>We will send them to you shortly.</dd>
+              <dt>{t("Bank details")}</dt>
+              <dd>{t("We will send them to you shortly.")}</dd>
             </div>
           )}
           <div>
-            <dt>Payment reference</dt>
+            <dt>{t("Payment reference")}</dt>
             <dd>{order.reference}</dd>
           </div>
         </dl>
         <p className="field-note">
-          Use {order.reference} as the payment reference. The watch is yours
-          once the payment has cleared in our account; we confirm by email.
+          {t(
+            "Use {ref} as the payment reference. The watch is yours once the payment has cleared in our account; we confirm by email.",
+            { ref: order.reference },
+          )}
         </p>
       </div>
     );
@@ -185,16 +192,22 @@ export function ReserveForm({
     >
       <p className="lt-reserve-summary">
         {deposit
-          ? `Reserve with a ${deposit.percent}% deposit of ${money(deposit.amount)}. We hold the watch for ${deposit.days} days while you pay.`
-          : `Reserve now and we hold the ${watchName} for ${holdText} while you pay ${money(price)} by bank transfer.`}
+          ? t(
+              "Reserve with a {p}% deposit of {amount}. We hold the watch for {d} days while you pay.",
+              { p: deposit.percent, amount: money(deposit.amount), d: deposit.days },
+            )
+          : t(
+              "Reserve now and we hold the {name} for {hold} while you pay {price} by bank transfer.",
+              { name: watchName, hold: holdText, price: money(price) },
+            )}
       </p>
       <label>
-        Your name
+        {t("Your name")}
         <input name="name" required maxLength={120} autoComplete="name" />
       </label>
       <div className="form-grid">
         <label>
-          Cell or WhatsApp number
+          {t("Cell or WhatsApp number")}
           <input
             name="phone"
             type="tel"
@@ -205,7 +218,7 @@ export function ReserveForm({
           />
         </label>
         <label>
-          Email address
+          {t("Email address")}
           <input
             name="email"
             type="email"
@@ -218,9 +231,9 @@ export function ReserveForm({
       <label className="checkbox-label">
         <input name="terms" type="checkbox" required />
         <span>
-          I accept the{" "}
+          {t("I accept the")}{" "}
           <Link href="/buyer-terms" target="_blank">
-            Buyer Terms
+            {t("Buyer Terms")}
           </Link>
           .
         </span>
@@ -231,13 +244,14 @@ export function ReserveForm({
           <LoaderCircle size={16} className="spin" />
         ) : (
           <>
-            Reserve this watch <ArrowUpRight size={16} />
+            {t("Reserve this watch")} <ArrowUpRight size={16} />
           </>
         )}
       </button>
       <p className="field-note">
-        You will get a pro-forma invoice with our bank details by email. If
-        payment has not cleared in time, the watch goes back on sale.
+        {t(
+          "You will get a pro-forma invoice with our bank details by email. If payment has not cleared in time, the watch goes back on sale.",
+        )}
       </p>
     </form>
   );
@@ -255,14 +269,16 @@ export function OfferForm({
 }) {
   const { working, submit, extras } = useSubmit("offer");
   const [sent, setSent] = useState(false);
+  const t = useT();
   if (sent)
     return (
       <div className="form-success">
         <Check size={35} />
-        <h2>Offer sent</h2>
+        <h2>{t("Offer sent")}</h2>
         <p>
-          Thank you. We will reply to your offer by email or phone. The watch
-          stays on sale until it is reserved or sold.
+          {t(
+            "Thank you. We will reply to your offer by email or phone. The watch stays on sale until it is reserved or sold.",
+          )}
         </p>
       </div>
     );
@@ -290,7 +306,7 @@ export function OfferForm({
       }}
     >
       <label>
-        Your offer (N$)
+        {t("Your offer (N$)")}
         <input
           name="amount"
           inputMode="numeric"
@@ -301,11 +317,11 @@ export function OfferForm({
       </label>
       <div className="form-grid">
         <label>
-          Your name
+          {t("Your name")}
           <input name="name" required maxLength={120} autoComplete="name" />
         </label>
         <label>
-          Email address
+          {t("Email address")}
           <input
             name="email"
             type="email"
@@ -316,20 +332,20 @@ export function OfferForm({
         </label>
       </div>
       <label>
-        Cell or WhatsApp (optional)
+        {t("Cell or WhatsApp (optional)")}
         <input name="phone" type="tel" maxLength={40} autoComplete="tel" />
       </label>
       <label>
-        Anything else (optional)
+        {t("Anything else (optional)")}
         <textarea name="note" rows={3} maxLength={1200} />
       </label>
       <label className="checkbox-label">
-        <input name="consent" type="checkbox" required />I agree to be
-        contacted about this offer and accept the privacy policy.
+        <input name="consent" type="checkbox" required />
+        {t("I agree to be contacted about this offer and accept the privacy policy.")}
       </label>
       {extras}
       <button className="button button-dark full" disabled={working}>
-        {working ? <LoaderCircle size={16} className="spin" /> : "Send offer"}
+        {working ? <LoaderCircle size={16} className="spin" /> : t("Send offer")}
       </button>
     </form>
   );
@@ -339,11 +355,12 @@ export function OfferForm({
 export function NotifyForm({ watchId }: { watchId: string }) {
   const { working, submit, extras } = useSubmit("alert");
   const [sent, setSent] = useState(false);
+  const t = useT();
   if (sent)
     return (
       <p className="lt-notify-done" role="status">
-        <Check size={16} aria-hidden="true" /> We will email you if this watch
-        becomes available again.
+        <Check size={16} aria-hidden="true" />{" "}
+        {t("We will email you if this watch becomes available again.")}
       </p>
     );
   return (
@@ -362,8 +379,8 @@ export function NotifyForm({ watchId }: { watchId: string }) {
     >
       <label>
         <span>
-          <Bell size={15} aria-hidden="true" /> Notify me if it becomes
-          available
+          <Bell size={15} aria-hidden="true" />{" "}
+          {t("Notify me if it becomes available")}
         </span>
         <div className="lt-notify-row">
           <input
@@ -372,11 +389,11 @@ export function NotifyForm({ watchId }: { watchId: string }) {
             required
             maxLength={200}
             autoComplete="email"
-            placeholder="Your email"
-            aria-label="Your email"
+            placeholder={t("Your email")}
+            aria-label={t("Your email")}
           />
           <button className="lt-button" disabled={working}>
-            {working ? <LoaderCircle size={15} className="spin" /> : "Notify me"}
+            {working ? <LoaderCircle size={15} className="spin" /> : t("Notify me")}
           </button>
         </div>
       </label>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getT } from "@/lib/locale-server";
 import { Header, Footer } from "@/components/site-chrome";
 import { Catalogue } from "@/components/catalogue";
 import { publicPage } from "@/lib/public-catalogue";
@@ -37,36 +38,41 @@ export default async function Collection({
 }) {
   const params = await searchParams;
   const brand = params.brand?.slice(0, 80) || "";
-  const initial = await publicPage({
-    brand: brand || "All brands",
-    search: params.search?.slice(0, 120) || "",
-  });
+  const [initial, t] = await Promise.all([
+    publicPage({
+      brand: brand || "All brands",
+      search: params.search?.slice(0, 120) || "",
+    }),
+    getT(),
+  ]);
   const origin = process.env.APP_ORIGIN || "";
   return (
     <>
       <Header />
       <main className="lt-page">
         <div className="lt-wrap">
-          <nav className="lt-breadcrumb" aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
+          <nav className="lt-breadcrumb" aria-label={t("Breadcrumb")}>
+            <Link href="/">{t("Home")}</Link>
             <span aria-hidden="true">/</span>
             {brand ? (
               <>
-                <Link href="/collection">All watches</Link>
+                <Link href="/collection">{t("All watches")}</Link>
                 <span aria-hidden="true">/</span>
                 <span aria-current="page">{brand}</span>
               </>
             ) : (
-              <span aria-current="page">All watches</span>
+              <span aria-current="page">{t("All watches")}</span>
             )}
           </nav>
           <header className="lt-page-head">
-            <p className="lt-eyebrow">Browse the collection</p>
-            <h1>{brand ? `${brand} watches` : "All watches"}</h1>
+            <p className="lt-eyebrow">{t("Browse the collection")}</p>
+            <h1>
+              {brand ? t("{brand} watches", { brand }) : t("All watches")}
+            </h1>
             <p className="lt-lede">
-              Pre-owned luxury watches for sale in Namibia. Every listing shows
-              real photos, the condition grade, what comes in the box and the
-              price in N$.
+              {t(
+                "Pre-owned luxury watches for sale in Namibia. Every listing shows real photos, the condition grade, what comes in the box and the price in N$.",
+              )}
             </p>
           </header>
           <Catalogue
