@@ -60,7 +60,7 @@ export function WatchCard({
             src={watch.images[0]}
             alt={
               watch.demo
-                ? "Unbranded concept illustration for " + watch.model
+                ? "Sample image for " + watch.model
                 : photoAlt(watch, 0)
             }
             loading={index < 4 ? "eager" : "lazy"}

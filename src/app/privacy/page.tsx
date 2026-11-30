@@ -50,8 +50,8 @@ export default function Privacy() {
         </p>
         <h2>Preview content</h2>
         <p>
-          Sample listings are fictional. Original generated, unbranded concept
-          imagery is not photography of actual stock. No authentication,
+          Sample listings are fictional. Images on general pages are
+          illustrative and are not photographs of current stock. No authentication,
           authenticity, valuation or business credential claims should be
           inferred.
         </p>

@@ -18,7 +18,7 @@ For a local production preview, run `npm.cmd run build` followed by `npm.cmd sta
 
 Use Node 24 LTS. Copy `.env.example` to `.env.local` for your local configuration; set `DEMO_MODE=true` to preview the fictional catalogue without connecting services.
 
-An ignored `.env.local` with `DEMO_MODE=true` enables a local design preview with fictional records from `prisma/demo-watches.json`. Sample cards are marked DEMO PIECE. Images are original unbranded generated concepts, not actual products. A configured production catalogue reads PostgreSQL, and does not fall back to sample records on a database error.
+An ignored `.env.local` with `DEMO_MODE=true` enables a local design preview with fictional records from `prisma/demo-watches.json`. Sample cards are marked DEMO PIECE. Sample images are illustrative, not actual products. A configured production catalogue reads PostgreSQL, and does not fall back to sample records on a database error.
 
 **Admin is always protected.** Without authentication and database configuration, `/admin` redirects to a setup-aware sign-in page; there is no unlocked demo admin session. Submissions and enquiries report that they are disconnected rather than pretending to save or send anything.
 
