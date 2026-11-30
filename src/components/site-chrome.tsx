@@ -9,6 +9,7 @@ import {
   Menu,
   Search,
   MessageCircle,
+  House,
 } from "lucide-react";
 import { brand } from "@/config/brand";
 import {
@@ -96,6 +97,14 @@ export function Header() {
           ))}
         </nav>
         <div className="header-actions">
+          <Link
+            href="/"
+            className="header-home"
+            aria-label="Home"
+            aria-current={path === "/" ? "page" : undefined}
+          >
+            <House size={18} />
+          </Link>
           <ThemeToggle />
           <Link href="/collection?focus=search" aria-label="Search watches">
             <Search size={18} />
@@ -120,6 +129,12 @@ export function Header() {
           </DialogDescription>
           <Logo dark />
           <nav aria-label="Mobile navigation">
+            <DialogClose asChild>
+              <Link href="/" className="menu-home">
+                <House size={16} aria-hidden="true" />
+                Home
+              </Link>
+            </DialogClose>
             {NAV.map(([href, label], i) => (
               <DialogClose asChild key={href}>
                 <Link href={href}>
@@ -174,6 +189,7 @@ export function Footer() {
         </div>
         <div className="footer-links">
           <span>EXPLORE</span>
+          <Link href="/">Home</Link>
           {NAV.map(([href, label]) => (
             <Link key={href} href={href}>
               {label}
@@ -184,7 +200,9 @@ export function Footer() {
         <div className="footer-links">
           <span>FOLLOW US</span>
           <a href={brand.instagram} target="_blank" rel="noopener noreferrer">
-            Instagram {brand.instagramHandle} <ArrowUpRight size={12} />
+            Instagram{" "}
+            <span className="footer-handle">{brand.instagramHandle}</span>{" "}
+            <ArrowUpRight size={12} />
           </a>
           <a href={brand.facebook} target="_blank" rel="noopener noreferrer">
             Facebook <ArrowUpRight size={12} />
