@@ -6558,3 +6558,89 @@ body:has(.mobile-menu-dialog) .dialog-overlay {
     bottom: 150px !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Menu: the panel stays on the left; the rest of the screen shows the
+   homepage watch (as on TAG Heuer's site). Phones: panel only.
+   ------------------------------------------------------------------------- */
+.mobile-menu-dialog {
+  overflow: visible !important;
+}
+.menu-visual {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: min(440px, 100vw);
+  right: 0;
+  display: block;
+  overflow: hidden;
+  background: #020204;
+  color: #f4efe4;
+  text-decoration: none;
+  animation: menu-visual-in 0.35s ease both;
+}
+.menu-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.menu-visual > span {
+  position: absolute;
+  left: 48px;
+  bottom: 44px;
+  display: grid;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.menu-visual small {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c9a86a;
+}
+@keyframes menu-visual-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 640px) {
+  .menu-visual {
+    display: none;
+  }
+}
+/* The dialog close button belongs to the panel, not the picture. */
+.mobile-menu-dialog > .dialog-close {
+  position: absolute !important;
+  right: 16px !important;
+  left: auto !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Logo: larger and crisp so it reads clearly.
+   ------------------------------------------------------------------------- */
+.brand-logo img {
+  image-rendering: auto;
+  opacity: 1 !important;
+  filter: none !important;
+}
+.site-header .brand-logo.horizontal img {
+  height: 54px !important; /* about 240px wide */
+}
+.mobile-menu-dialog .brand-logo.horizontal img {
+  height: 50px !important;
+}
+.site-footer .brand-logo.stacked img {
+  height: 104px !important;
+}
+@media (max-width: 640px) {
+  .site-header .brand-logo.horizontal img {
+    height: 42px !important; /* about 187px wide */
+  }
+}
