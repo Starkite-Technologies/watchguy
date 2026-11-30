@@ -6944,3 +6944,76 @@ summary,
     place-items: center;
   }
 }
+
+/* Homepage hero: less copy. Phones show the headline and two buttons only. */
+@media (max-width: 640px) {
+  .home-hero-sub,
+  .hero-buttons .hero-browse {
+    display: none !important;
+  }
+  .home-hero-kicker {
+    font-size: 11px !important;
+  }
+}
+
+/* Our story: clear space between paragraphs. */
+.about-grid > div > p {
+  margin: 0 0 22px !important;
+  line-height: 1.75;
+}
+.about-grid > div > p + p {
+  margin-top: 0 !important;
+}
+
+/* "The beauty is in the details": the watch fills the banner. */
+.about-art {
+  background: #020204 !important;
+}
+.about-art img {
+  object-fit: cover !important;
+  object-position: 76% center !important;
+}
+@media (max-width: 640px) {
+  .about-art {
+    height: 340px !important;
+    margin-top: 32px !important;
+  }
+  .about-art img {
+    object-position: 80% center !important;
+  }
+  .about-art > span {
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    font-size: 12px;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  }
+}
+/* Desktop: two of Paulo's photos side by side, no empty black half. */
+.about-art-second {
+  display: none;
+}
+@media (min-width: 641px) {
+  .about-art {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    height: clamp(360px, 38vw, 560px) !important;
+  }
+  .about-art img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .about-art img:first-child {
+    object-position: 100% center !important;
+  }
+  .about-art-second {
+    display: block;
+    object-fit: cover;
+    object-position: center 45%;
+  }
+  .about-art > span {
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    z-index: 1;
+  }
+}

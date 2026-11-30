@@ -44,6 +44,12 @@ export default async function About() {
             src={brand.heroImage}
             alt={t("Breitling Navitimer 01 chronograph")}
           />
+          <img
+            className="about-art-second"
+            src="/images/story.webp"
+            alt={t("Breitling Chronomat 44 in steel and rose gold, on the wrist")}
+            loading="lazy"
+          />
           <span>{t("THE BEAUTY IS IN THE DETAILS.")}</span>
         </section>
         <SellBanner />
