@@ -7,7 +7,12 @@ import {
   FileCheck,
   Instagram,
 } from "lucide-react";
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import {
+  Header,
+  Footer,
+  SectionLabel,
+  SellBanner,
+} from "@/components/site-chrome";
 import { HomeHero } from "@/components/home-hero";
 import { WatchCard } from "@/components/catalogue";
 import { getContent, demoEnabled } from "@/lib/catalogue";
@@ -15,25 +20,6 @@ import { newIn, publicPage } from "@/lib/public-catalogue";
 import { brandPath } from "@/lib/brands";
 import { brand } from "@/config/brand";
 export const dynamic = "force-dynamic";
-
-const SELL_STEPS = [
-  [
-    "Send us the details",
-    "Photos, the reference number and whether you have the box and papers. Use the form or WhatsApp.",
-  ],
-  [
-    "We take a look",
-    "We check the photos and details and come back to you with a price.",
-  ],
-  [
-    "Choose how to sell",
-    "Sell it to us, trade it in against a watch from our stock, or have us list it for you.",
-  ],
-  [
-    "Inspection and handover",
-    "We inspect the watch in Windhoek before anything is final.",
-  ],
-];
 
 const AUTH_STEPS = [
   [BadgeCheck, "Hand-selected", "We only take on watches we are happy to put our name to."],
@@ -125,34 +111,7 @@ export default async function Home() {
           </section>
         )}
 
-        <section className="sell-banner section-wrap" aria-labelledby="sell">
-          <div>
-            <SectionLabel>SELL OR TRADE</SectionLabel>
-            <h2 id="sell">
-              Selling a watch?
-              <br />
-              <em>Four simple steps.</em>
-            </h2>
-            <p>
-              Send us photos and the reference number and we will come back to
-              you with a price.
-            </p>
-            <Link className="button button-dark" href="/sell">
-              Sell or trade your watch <ArrowUpRight size={17} />
-            </Link>
-          </div>
-          <ol className="sell-steps">
-            {SELL_STEPS.map(([title, copy], i) => (
-              <li key={title}>
-                <span>0{i + 1}</span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{copy}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <SellBanner />
 
         <section className="home-auth dark-section" aria-labelledby="authenticate">
           <div className="section-wrap">

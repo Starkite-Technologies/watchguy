@@ -3,12 +3,28 @@ import { createHash } from "node:crypto";
 import { db } from "./db";
 import { HttpError } from "./errors";
 import { clientIp } from "./client-ip";
+let generatedSecret: string | undefined;
+/**
+ * Salt for hashing visitor IP addresses. RATE_LIMIT_SECRET wins when set;
+ * otherwise a random value is created once and kept in the database (which
+ * only the server can read), so no secret has to be configured by hand.
+ */
+async function rateLimitSecret() {
+  if (process.env.RATE_LIMIT_SECRET) return process.env.RATE_LIMIT_SECRET;
+  if (generatedSecret) return generatedSecret;
+  const fresh = crypto.randomUUID() + crypto.randomUUID();
+  const rows = await db.$queryRaw<{ content: { salt: string } }[]>`
+    INSERT INTO "SiteContent" ("id", "content", "updatedAt")
+    VALUES ('internal-rate-limit', ${JSON.stringify({ salt: fresh })}::jsonb, NOW())
+    ON CONFLICT ("id") DO UPDATE SET "id" = EXCLUDED."id"
+    RETURNING "content"`;
+  generatedSecret = rows[0]?.content?.salt || fresh;
+  return generatedSecret;
+}
 export async function rateLimit(req: Request, scope: string, max = 5) {
-  if (!process.env.RATE_LIMIT_SECRET)
-    throw new HttpError(503, "This service is not configured yet.");
   const ip = clientIp(req);
   const key = createHash("sha256")
-    .update(scope + ":" + ip + ":" + process.env.RATE_LIMIT_SECRET)
+    .update(scope + ":" + ip + ":" + (await rateLimitSecret()))
     .digest("hex");
   const rows = await db.$queryRaw<
     { attempts: number }[]
