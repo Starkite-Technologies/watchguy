@@ -6644,3 +6644,10 @@ body:has(.mobile-menu-dialog) .dialog-overlay {
     height: 42px !important; /* about 187px wide */
   }
 }
+/* The menu panel counts as the containing block for the picture (it carries
+   a transform), so give the picture an explicit width instead of right: 0. */
+.menu-visual {
+  right: auto !important;
+  width: calc(100vw - min(440px, 100vw));
+  height: 100svh;
+}
