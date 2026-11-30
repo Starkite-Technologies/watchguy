@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { brand } from "@/config/brand";
 // One family for the whole site: Archivo, a free grotesque close to the
 // lettering on TAG Heuer's website.
@@ -6,6 +7,7 @@ import "@fontsource-variable/archivo/index.css";
 import "./globals.css";
 import { themeScript } from "@/components/theme-toggle";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { NavProgress } from "@/components/nav-progress";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -55,6 +57,9 @@ export default function RootLayout({
       <body>
         {children}
         <WhatsAppFloat />
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
       </body>
     </html>
   );
