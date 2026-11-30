@@ -103,10 +103,15 @@ export function EnquiryForm({
           }
         />
       </label>
-      <label className="honeypot" aria-hidden="true">
-        Website
-        <input name="website" tabIndex={-1} autoComplete="off" />
-      </label>
+      <div className="honeypot" aria-hidden="true">
+        <input
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          aria-label="Leave empty"
+        />
+      </div>
       <label className="checkbox-label">
         <input name="consent" type="checkbox" required />I consent to being
         contacted about this enquiry and accept the privacy policy.

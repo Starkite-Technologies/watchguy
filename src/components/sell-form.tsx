@@ -468,15 +468,16 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
             <BotCheck key={botKey} action="submission" onToken={setToken} />
           </>
         )}
-        <label className="honeypot" aria-hidden="true">
-          Website
+        <div className="honeypot" aria-hidden="true">
           <input
             tabIndex={-1}
             autoComplete="off"
+            aria-hidden="true"
+            aria-label="Leave empty"
             value={values.website}
             onChange={(e) => set("website", e.target.value)}
           />
-        </label>
+        </div>
         {working && (
           <div className="upload-progress" role="status">
             <div>

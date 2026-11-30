@@ -1,16 +1,21 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   MessageCircle,
-  Mail,
   HandCoins,
   Check,
   Minus,
+  ZoomIn,
+  ShieldCheck,
+  BadgeCheck,
 } from "lucide-react";
 import type { Watch } from "@/lib/types";
 import { money } from "@/lib/demo";
+import { watchName } from "@/lib/seo";
+import { photoAlt } from "@/lib/photos";
 import { brand } from "@/config/brand";
 import {
   Dialog,
@@ -18,38 +23,71 @@ import {
   DialogTitle,
   DialogDescription,
 } from "./ui/dialog";
-import { EnquiryForm } from "./enquiry-form";
+import { NotifyForm, OfferForm, ReserveForm } from "./buy-forms";
 
-/** Gallery, price and buying actions for one watch. */
-export function WatchDetail({ watch, demo }: { watch: Watch; demo: boolean }) {
+const holdText = (hours: number) =>
+  hours % 24 === 0
+    ? `${hours / 24} ${hours === 24 ? "day" : "days"}`
+    : `${hours} hours`;
+
+/** Gallery, price, status and buying actions for one watch. */
+export function WatchDetail({
+  watch,
+  demo,
+  reservationHours,
+  warrantyText,
+}: {
+  watch: Watch;
+  demo: boolean;
+  reservationHours: number;
+  warrantyText: string;
+}) {
   const [photo, setPhoto] = useState(0),
-    [dialog, setDialog] = useState<null | "enquire" | "offer">(null),
+    [zoom, setZoom] = useState(false),
+    [dialog, setDialog] = useState<null | "reserve" | "offer">(null),
+    [status, setStatus] = useState(watch.availability),
     [url, setUrl] = useState("");
   useEffect(() => setUrl(window.location.href), []);
-  const name = [watch.brand, watch.model].join(" ");
-  const fullName = [name, watch.reference].filter(Boolean).join(" ");
-  const message =
-    "Hello, I’m interested in the " +
-    fullName +
-    ", listed at " +
-    money(watch.price) +
-    ". Is it still available? " +
-    url;
+  const name = watchName(watch);
   const whatsapp = brand.whatsapp.replace(/\D/g, "");
-  const reserved = watch.availability === "RESERVED";
+  const waText =
+    `Hello, I’m interested in the ${name}, listed at ${money(watch.price)}. ` +
+    url;
+  const waLink =
+    "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(waText);
   const count = watch.images.length;
   const go = (step: number) => setPhoto((photo + step + count) % count);
+  const deposit = watch.depositMode
+    ? {
+        percent: watch.depositPercent ?? 10,
+        amount: Math.ceil((watch.price * (watch.depositPercent ?? 10)) / 100),
+        days: watch.depositHoldDays ?? 7,
+      }
+    : null;
+  const available = status === "AVAILABLE";
+  const sold = status === "SOLD";
+  const statusLabel = available ? "Available" : sold ? "Sold" : "Reserved";
+
   return (
     <>
       <div className="lt-detail">
         <div className="lt-gallery">
           <div className="lt-gallery-main">
             {watch.images[photo] && (
-              <img
-                src={watch.images[photo]}
-                alt={`${fullName}, photo ${photo + 1} of ${count}`}
-                fetchPriority={photo === 0 ? "high" : "auto"}
-              />
+              <button
+                className="lt-zoom"
+                onClick={() => setZoom(true)}
+                aria-label="Enlarge photo"
+              >
+                <img
+                  src={watch.images[photo]}
+                  alt={photoAlt(watch, photo)}
+                  fetchPriority={photo === 0 ? "high" : "auto"}
+                />
+                <span className="lt-zoom-hint" aria-hidden="true">
+                  <ZoomIn size={16} /> Zoom
+                </span>
+              </button>
             )}
             {count > 1 && (
               <>
@@ -80,7 +118,7 @@ export function WatchDetail({ watch, demo }: { watch: Watch; demo: boolean }) {
                   key={image}
                   className={photo === i ? "active" : ""}
                   onClick={() => setPhoto(i)}
-                  aria-label={"Show photo " + (i + 1)}
+                  aria-label={"Show " + photoAlt(watch, i)}
                   aria-pressed={photo === i}
                 >
                   <img src={image} alt="" loading="lazy" />
@@ -98,10 +136,7 @@ export function WatchDetail({ watch, demo }: { watch: Watch; demo: boolean }) {
 
         <div className="lt-summary">
           <p className="lt-card-brand">{watch.brand}</p>
-          <h1>{watch.model}</h1>
-          {watch.reference && (
-            <p className="lt-summary-ref">Reference {watch.reference}</p>
-          )}
+          <h1>{name}</h1>
           <ul className="lt-facts" aria-label="Key details">
             <li>{watch.box ? <Check size={15} /> : <Minus size={15} />} Box</li>
             <li>
@@ -112,73 +147,123 @@ export function WatchDetail({ watch, demo }: { watch: Watch; demo: boolean }) {
           </ul>
           <p className="lt-summary-price">
             {money(watch.price)}
-            {reserved && (
-              <span className="lt-badge lt-badge-reserved">Reserved</span>
-            )}
+            <span className={"lt-badge lt-badge-" + status.toLowerCase()}>
+              {statusLabel}
+            </span>
           </p>
-          <p className="lt-summary-seller">
-            {watch.sellerType === "STORE"
-              ? `From ${brand.name}'s own collection`
-              : "Listed for a private seller, reviewed by our team"}
-          </p>
+          {deposit && available && (
+            <p className="lt-summary-seller">
+              Reserve with a {deposit.percent}% deposit (
+              {money(deposit.amount)}), held for {deposit.days} days.
+            </p>
+          )}
           <div className="lt-actions">
-            {whatsapp ? (
+            {available && (
+              <>
+                <button
+                  className="lt-button"
+                  onClick={() => setDialog("reserve")}
+                >
+                  Reserve this watch
+                </button>
+                <button
+                  className="lt-button lt-button-outline"
+                  onClick={() => setDialog("offer")}
+                >
+                  <HandCoins size={17} aria-hidden="true" /> Make an offer
+                </button>
+              </>
+            )}
+            {status === "RESERVED" && <NotifyForm watchId={watch.id} />}
+            {sold && (
+              <Link className="lt-button lt-button-outline" href="/source">
+                Find me one like it
+              </Link>
+            )}
+            {whatsapp && (
               <a
-                className="lt-button"
-                href={
-                  "https://wa.me/" +
-                  whatsapp +
-                  "?text=" +
-                  encodeURIComponent(message)
-                }
+                className="lt-button lt-button-whatsapp"
+                href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <MessageCircle size={17} aria-hidden="true" /> Enquire on
                 WhatsApp
               </a>
-            ) : (
-              <button
-                className="lt-button"
-                onClick={() => setDialog("enquire")}
-              >
-                <Mail size={17} aria-hidden="true" /> Enquire about this watch
-              </button>
-            )}
-            {!reserved && (
-              <button
-                className="lt-button lt-button-outline"
-                onClick={() => setDialog("offer")}
-              >
-                <HandCoins size={17} aria-hidden="true" /> Make an offer
-              </button>
-            )}
-            {whatsapp && (
-              <button
-                className="lt-button lt-button-ghost"
-                onClick={() => setDialog("enquire")}
-              >
-                <Mail size={17} aria-hidden="true" /> Email us instead
-              </button>
             )}
           </div>
-          <p className="lt-reassure">
-            Viewings in {brand.location.split(",")[0]} by appointment. Price,
-            availability and condition are confirmed with you before any
-            payment.
-          </p>
+          <ul className="lt-assurance">
+            {warrantyText && (
+              <li>
+                <ShieldCheck size={16} aria-hidden="true" />
+                <span>{warrantyText}</span>
+              </li>
+            )}
+            <li>
+              <BadgeCheck size={16} aria-hidden="true" />
+              <span>
+                Inspected and certified by {brand.name}
+                {watch.certificateNumber && (
+                  <>
+                    {" · "}
+                    <Link href="/authenticate#verify">
+                      Certificate {watch.certificateNumber}
+                    </Link>
+                  </>
+                )}
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
 
-      <div className="lt-sticky-bar" aria-hidden={dialog !== null}>
-        <div>
-          <strong>{name}</strong>
-          <span>{money(watch.price)}</span>
+      {!sold && (
+        <div className="lt-sticky-bar" aria-hidden={dialog !== null}>
+          <div>
+            <strong>{name}</strong>
+            <span>{money(watch.price)}</span>
+          </div>
+          {available ? (
+            <button className="lt-button" onClick={() => setDialog("reserve")}>
+              Reserve
+            </button>
+          ) : (
+            <a
+              className="lt-button lt-button-whatsapp"
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp
+            </a>
+          )}
         </div>
-        <button className="lt-button" onClick={() => setDialog("enquire")}>
-          Enquire
-        </button>
-      </div>
+      )}
+
+      <Dialog open={zoom} onOpenChange={setZoom}>
+        <DialogContent className="lt-lightbox">
+          <DialogTitle className="sr-only">{photoAlt(watch, photo)}</DialogTitle>
+          <DialogDescription className="sr-only">
+            Enlarged photo {photo + 1} of {count}
+          </DialogDescription>
+          {watch.images[photo] && (
+            <img src={watch.images[photo]} alt={photoAlt(watch, photo)} />
+          )}
+          {count > 1 && (
+            <div className="lt-lightbox-nav">
+              <button onClick={() => go(-1)} aria-label="Previous photo">
+                <ChevronLeft size={22} />
+              </button>
+              <span>
+                {photo + 1} / {count}
+              </span>
+              <button onClick={() => go(1)} aria-label="Next photo">
+                <ChevronRight size={22} />
+              </button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={dialog !== null}
@@ -186,21 +271,24 @@ export function WatchDetail({ watch, demo }: { watch: Watch; demo: boolean }) {
       >
         <DialogContent>
           <DialogTitle className="dialog-heading">
-            {dialog === "offer" ? "Make an offer" : "Ask about this watch"}
+            {dialog === "offer" ? "Make an offer" : "Reserve this watch"}
           </DialogTitle>
           <DialogDescription>
-            {fullName} — {money(watch.price)}
+            {name} · {money(watch.price)}
           </DialogDescription>
-          <EnquiryForm
-            key={dialog || "closed"}
-            watchId={watch.id}
-            watchName={fullName}
-            initialMessage={
-              dialog === "offer"
-                ? `Hello, I would like to offer N$ [your amount] for the ${fullName} (listed at ${money(watch.price)}).`
-                : undefined
-            }
-          />
+          {dialog === "reserve" && (
+            <ReserveForm
+              watchId={watch.id}
+              watchName={name}
+              price={watch.price}
+              deposit={deposit}
+              holdText={holdText(reservationHours)}
+              onReserved={() => setStatus("RESERVED")}
+            />
+          )}
+          {dialog === "offer" && (
+            <OfferForm watchId={watch.id} watchName={name} price={watch.price} />
+          )}
         </DialogContent>
       </Dialog>
     </>

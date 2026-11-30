@@ -17,7 +17,11 @@ import {
   seoTitle,
   watchName,
   writeUpFor,
+  writeUpSections,
 } from "@/lib/seo";
+import { brandPath } from "@/lib/brands";
+import { getSettings } from "@/lib/settings";
+import { photoAlt } from "@/lib/photos";
 export const dynamic = "force-dynamic";
 
 const ctx = { siteName: store.name, location: store.location };
@@ -35,7 +39,7 @@ export async function generateMetadata({
   const title = seoTitle(watch);
   const description = seoDescription(watch, ctx);
   return {
-    title: { absolute: title + " | " + store.shortName },
+    title: { absolute: title },
     description,
     alternates: { canonical: "/watches/" + watch.slug },
     robots: watch.demo ? { index: false, follow: false } : undefined,
@@ -46,7 +50,7 @@ export async function generateMetadata({
       url: "/watches/" + watch.slug,
       images: watch.images.slice(0, 1).map((url) => ({
         url,
-        alt: watchName(watch),
+        alt: photoAlt(watch, 0),
       })),
     },
     twitter: { card: "summary_large_image", title, description },
@@ -62,19 +66,24 @@ function Specs({
     [
       "Case",
       [
-        ["Diameter", watch.diameter],
+        ["Size", watch.diameter],
         ["Material", watch.caseMaterial],
-        ["Water resistance", watch.waterResistance],
+        ["Bezel", watch.bezel],
+        ["Glass", watch.crystal],
+        ["Caseback", watch.caseback],
       ],
     ],
+    ["Dial", [["Dial", watch.dial]]],
     [
-      "Dial and strap",
+      "Movement",
       [
-        ["Dial", watch.dial],
-        ["Bracelet or strap", watch.bracelet],
+        ["Type", watch.movement],
+        ["Calibre", watch.calibre],
+        ["Power reserve", watch.powerReserve],
       ],
     ],
-    ["Movement", [["Movement", watch.movement]]],
+    ["Bracelet or strap", [["Bracelet or strap", watch.bracelet]]],
+    ["Water resistance", [["Water resistance", watch.waterResistance]]],
     [
       "This watch",
       [
@@ -83,30 +92,33 @@ function Specs({
         ["Reference", watch.reference],
         ["Year", watch.year],
         ["Condition", watch.condition],
-        ["Original box", watch.box ? "Included" : "Not included"],
-        ["Original papers", watch.papers ? "Included" : "Not included"],
+        ["Box", watch.box ? "Included" : "Not included"],
+        ["Papers", watch.papers ? "Included" : "Not included"],
+        ["Certificate", watch.certificateNumber],
       ],
     ],
   ];
   return (
-    <div className="lt-spec-grid">
+    <table className="lt-spec-table">
       {groups
         .map(([title, rows]) => [title, rows.filter(([, v]) => v)] as const)
         .filter(([, rows]) => rows.length)
         .map(([title, rows]) => (
-          <section key={title} className="lt-spec-group">
-            <h3>{title}</h3>
-            <dl>
-              {rows.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+          <tbody key={title}>
+            <tr>
+              <th colSpan={2} scope="rowgroup">
+                {title}
+              </th>
+            </tr>
+            {rows.map(([label, value]) => (
+              <tr key={title + label}>
+                <th scope="row">{label}</th>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
         ))}
-    </div>
+    </table>
   );
 }
 
@@ -114,11 +126,14 @@ export default async function Page({ params }: { params: Params }) {
   const { slug } = await params;
   const watch = await load(slug);
   if (!watch) notFound();
-  const related = await relatedWatches(watch.brand, watch.id);
+  const [related, settings] = await Promise.all([
+    relatedWatches(watch.brand, watch.id),
+    getSettings(),
+  ]);
   const origin = process.env.APP_ORIGIN || "";
   const url = origin + "/watches/" + watch.slug;
-  const brandUrl = "/collection?brand=" + encodeURIComponent(watch.brand);
-  const paragraphs = writeUpFor(watch, ctx).split(/\n{2,}/);
+  const brandUrl = brandPath(watch.brand);
+  const sections = writeUpSections(writeUpFor(watch, ctx));
   return (
     <>
       <Header />
@@ -131,16 +146,36 @@ export default async function Page({ params }: { params: Params }) {
             <span aria-hidden="true">/</span>
             <span aria-current="page">{watch.model}</span>
           </nav>
-          <WatchDetail watch={watch} demo={!!watch.demo} />
+          <WatchDetail
+            watch={watch}
+            demo={!!watch.demo}
+            reservationHours={settings.reservationHours}
+            warrantyText={settings.warrantyText}
+          />
 
           <div className="lt-detail-body">
+            <section className="lt-section" aria-labelledby="specification">
+              <h2 id="specification">Specification</h2>
+              <Specs watch={watch} />
+            </section>
             <section className="lt-section" aria-labelledby="description">
-              <h2 id="description">
-                About this {watch.brand} {watch.model}
-              </h2>
+              <h2 id="description">About this watch</h2>
+              {watch.paulosNote && (
+                <blockquote className="lt-paulo-note">
+                  <p>{watch.paulosNote}</p>
+                  <cite>Paulo, {store.name}</cite>
+                </blockquote>
+              )}
               <div className="lt-prose">
-                {paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
+                {sections.map((section, i) => (
+                  <div key={i}>
+                    {section.heading && (
+                      <h3 className="lt-subhead">{section.heading}</h3>
+                    )}
+                    {section.paragraphs.map((p, j) => (
+                      <p key={j}>{p}</p>
+                    ))}
+                  </div>
                 ))}
               </div>
               {watch.description && (
@@ -155,10 +190,6 @@ export default async function Page({ params }: { params: Params }) {
                   <p>{watch.defects}</p>
                 </div>
               )}
-            </section>
-            <section className="lt-section" aria-labelledby="specification">
-              <h2 id="specification">Specification</h2>
-              <Specs watch={watch} />
             </section>
           </div>
 

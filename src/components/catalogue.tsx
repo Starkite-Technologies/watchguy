@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { Watch } from "@/lib/types";
 import { filterWatches, isNewIn, money, type Filters } from "@/lib/demo";
+import { photoAlt } from "@/lib/photos";
 
 export type BrandCount = { brand: string; count: number };
 const CONDITIONS = ["Unworn", "Excellent", "Very good", "Good", "Fair"];
@@ -31,7 +32,9 @@ export function WatchCard({
   const href = "/watches/" + watch.slug;
   const photos = watch.imageCount ?? watch.images.length;
   const badge =
-    watch.availability === "RESERVED"
+    watch.availability === "SOLD"
+      ? { text: "Sold", tone: "sold" }
+      : watch.availability === "RESERVED"
       ? { text: "Reserved", tone: "reserved" }
       : watch.demo
         ? { text: "Demo", tone: "demo" }
@@ -44,7 +47,9 @@ export function WatchCard({
     watch.box && watch.papers ? "Box and papers" : watch.box ? "Box" : "",
   ].filter(Boolean);
   return (
-    <article className="lt-card">
+    <article
+      className={"lt-card" + (watch.availability === "SOLD" ? " is-sold" : "")}
+    >
       <Link
         className="lt-card-photo"
         href={href}
@@ -56,9 +61,7 @@ export function WatchCard({
             alt={
               watch.demo
                 ? "Unbranded concept illustration for " + watch.model
-                : [watch.brand, watch.model, watch.reference]
-                    .filter(Boolean)
-                    .join(" ")
+                : photoAlt(watch, 0)
             }
             loading={index < 4 ? "eager" : "lazy"}
           />
@@ -79,13 +82,17 @@ export function WatchCard({
       <div className="lt-card-body">
         <p className="lt-card-brand">{watch.brand}</p>
         <h3 className="lt-card-model">
-          <Link href={href}>{watch.model}</Link>
+          <Link href={href}>
+            {watch.model}
+            {watch.reference && (
+              <span className="lt-card-ref"> Ref. {watch.reference}</span>
+            )}
+          </Link>
         </h3>
-        {watch.reference && (
-          <p className="lt-card-ref">Ref. {watch.reference}</p>
-        )}
         <p className="lt-card-meta">{extras.join(" · ")}</p>
-        <p className="lt-card-price">{money(watch.price)}</p>
+        <p className="lt-card-price">
+          {watch.availability === "SOLD" ? "Sold" : money(watch.price)}
+        </p>
       </div>
     </article>
   );
@@ -124,7 +131,7 @@ export function Catalogue({
   const [filters, setFilters] = useState<Filters>(
       defaults(initialBrand, initialSearch),
     ),
-    [shown, setShown] = useState(compact ? 4 : 12),
+    [shown, setShown] = useState(compact ? 8 : 24),
     [panelOpen, setPanelOpen] = useState(false),
     input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -200,12 +207,12 @@ export function Catalogue({
   const totalAll = counts.reduce((sum, b) => sum + b.count, 0);
   function set<K extends keyof Filters>(key: K, value: Filters[K]) {
     setFilters((f) => ({ ...f, [key]: value }));
-    setShown(compact ? 4 : 12);
+    setShown(compact ? 8 : 24);
     setPage(1);
   }
   const clear = () => {
     setFilters(defaults());
-    setShown(compact ? 4 : 12);
+    setShown(compact ? 8 : 24);
     setPage(1);
   };
   const active =
@@ -365,19 +372,26 @@ export function Catalogue({
             />
             Box and papers
           </label>
-          <label className="lt-check">
-            <input
-              type="checkbox"
-              checked={filters.availability === "AVAILABLE"}
-              onChange={(e) =>
-                set(
-                  "availability",
-                  e.target.checked ? "AVAILABLE" : "All availability",
-                )
-              }
-            />
-            Hide reserved watches
-          </label>
+        </section>
+        <section className="lt-filter-group">
+          <h3>Status</h3>
+          {(
+            [
+              ["All availability", "Available and reserved"],
+              ["AVAILABLE", "Available only"],
+              ["WITH_SOLD", "Include sold watches"],
+            ] as const
+          ).map(([value, label]) => (
+            <label className="lt-check" key={value}>
+              <input
+                type="radio"
+                name="status"
+                checked={filters.availability === value}
+                onChange={() => set("availability", value)}
+              />
+              {label}
+            </label>
+          ))}
         </section>
         {active > 0 && (
           <button className="lt-clear" onClick={clear}>
@@ -433,7 +447,7 @@ export function Catalogue({
               className="lt-button lt-button-outline"
               disabled={loading}
               onClick={() =>
-                remote ? setPage((p) => p + 1) : setShown((n) => n + 12)
+                remote ? setPage((p) => p + 1) : setShown((n) => n + 24)
               }
             >
               Show more watches <Plus size={15} aria-hidden="true" />

@@ -5,6 +5,7 @@ import { Catalogue } from "@/components/catalogue";
 import { publicPage } from "@/lib/public-catalogue";
 import { brand as store } from "@/config/brand";
 import { breadcrumbJsonLd, jsonLd } from "@/lib/seo";
+import { brandPath } from "@/lib/brands";
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ brand?: string; search?: string; focus?: string }>;
@@ -24,11 +25,8 @@ export async function generateMetadata({
     description: name
       ? `Browse pre-owned ${name} watches at ${store.name} in Windhoek. Photos, condition, box and papers, and prices in N$.`
       : `Browse every pre-owned luxury watch at ${store.name}: Rolex, Omega, Tudor, TAG Heuer and more, with photos, condition and prices in N$.`,
-    alternates: {
-      canonical: name
-        ? "/collection?brand=" + encodeURIComponent(name)
-        : "/collection",
-    },
+    // Brand filters point search engines at the brand page (/rolex).
+    alternates: { canonical: name ? brandPath(name) : "/collection" },
   };
 }
 
@@ -90,17 +88,7 @@ export default async function Collection({
             breadcrumbJsonLd([
               { name: "Home", url: origin + "/" },
               { name: "All watches", url: origin + "/collection" },
-              ...(brand
-                ? [
-                    {
-                      name: brand,
-                      url:
-                        origin +
-                        "/collection?brand=" +
-                        encodeURIComponent(brand),
-                    },
-                  ]
-                : []),
+              ...(brand ? [{ name: brand, url: origin + brandPath(brand) }] : []),
             ]),
           ),
         }}
