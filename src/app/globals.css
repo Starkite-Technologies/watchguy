@@ -6180,3 +6180,53 @@ em {
     bottom: 84px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Show the whole watch. Photos are fitted inside their frame instead of
+   filling it, so nothing is cropped or enlarged; the frame takes the photo's
+   own background colour so the edges don't show.
+   ------------------------------------------------------------------------- */
+/* Homepage hero: photo on the right at its natural shape, text on the black. */
+.home-hero {
+  background: #020204;
+}
+.home-hero-image {
+  object-fit: contain;
+  object-position: right center;
+}
+/* About banner */
+.about-art {
+  background: #020204;
+  height: clamp(320px, 42vw, 580px);
+}
+.about-art img {
+  object-fit: contain;
+  object-position: right center;
+}
+/* Homepage "About us" photo (cream studio background) */
+.story-image {
+  background: #f3ebe2;
+}
+.story-image img {
+  object-fit: contain;
+  object-position: center;
+  transform: none !important;
+}
+/* Watch cards and thumbnails: whole watch, small margin, gentle hover. */
+.lt-card-photo img {
+  object-fit: contain;
+}
+.lt-card:hover .lt-card-photo img {
+  transform: scale(1.015);
+}
+.lt-thumbs img {
+  object-fit: contain;
+}
+/* Phones and tablets: the hero photo sits behind the text, so let it fill
+   the space, but anchor it on the watch. */
+@media (max-width: 1100px) {
+  .home-hero-image {
+    object-fit: cover;
+    object-position: 65% center;
+  }
+}
