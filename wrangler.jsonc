@@ -35,7 +35,7 @@
     "S3_PUBLIC_BUCKET": "atelier-watches",
     "S3_FORCE_PATH_STYLE": "true",
     "REJECTED_RETENTION_DAYS": "90",
-    "APP_ORIGIN": "https://watchguy.babies-tods-public-site.workers.dev",
+    "APP_ORIGIN": "https://watchguy.luxurytimenamibia.workers.dev",
     // Public values (also baked into the browser bundle from .env.production).
     "NEXT_PUBLIC_SUPABASE_URL": "https://sdcxmjqxyvikdathhluq.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mlXKwqUXoEZ0G1SVuUrvrw_px6SB138",

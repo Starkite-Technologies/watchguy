@@ -41,7 +41,7 @@ export default async function About() {
         <section className="about-art">
           <img
             src={brand.heroImage}
-            alt="Close-up of an original unbranded chronograph concept"
+            alt="Close-up of a steel chronograph"
           />
           <span>THE BEAUTY IS IN THE DETAILS.</span>
         </section>

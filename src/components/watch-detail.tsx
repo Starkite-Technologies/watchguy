@@ -128,7 +128,7 @@ export function WatchDetail({
           )}
           {demo && (
             <p className="lt-demo-note">
-              Illustrative concept photo. This demo listing is not a real watch
+              Sample photo. This demo listing is not a real watch
               for sale.
             </p>
           )}
