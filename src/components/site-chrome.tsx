@@ -232,53 +232,55 @@ export function SectionLabel({
     </div>
   );
 }
+const SELL_STEPS = [
+  [
+    "Send us the details",
+    "Photos, the reference number and whether you have the box and papers. Use the form or WhatsApp.",
+  ],
+  [
+    "We take a look",
+    "We check the photos and details and come back to you with a price.",
+  ],
+  [
+    "Choose how to sell",
+    "Sell it to us, trade it in against a watch from our stock, or have us list it for you.",
+  ],
+  [
+    "Inspection and handover",
+    "We inspect the watch in Windhoek before anything is final.",
+  ],
+];
+
+/** "Selling a watch?" with the four steps. Used on the homepage and About. */
 export function SellBanner() {
   return (
-    <section className="sell-banner section-wrap">
+    <section className="sell-banner section-wrap" aria-labelledby="sell">
       <div>
-        <SectionLabel index="05 / A NEW CHAPTER">PASS IT ON</SectionLabel>
-        <h2>
-          Your watch.
+        <SectionLabel>SELL OR TRADE</SectionLabel>
+        <h2 id="sell">
+          Selling a watch?
           <br />
-          <em>Our showcase.</em>
+          <em>Four simple steps.</em>
         </h2>
         <p>
-          Own a timepiece you would like to sell?
-          <br />
-          Submit your watch for our team to review.
+          Send us photos and the reference number and we will come back to you
+          with a price.
         </p>
         <Link className="button button-dark" href="/sell">
-          Submit your watch <ArrowUpRight size={17} />
+          Sell or trade your watch <ArrowUpRight size={17} />
         </Link>
       </div>
-      <div className="sell-steps">
-        {[
-          [
-            "01",
-            "Tell us its story",
-            "Share the details, history and character of your timepiece.",
-          ],
-          [
-            "02",
-            "Let us take a closer look",
-            "Our team reviews your submission and gets in touch.",
-          ],
-          [
-            "03",
-            "Begin the next chapter",
-            "Only approved pieces, with confirmed details, join our showcase.",
-          ],
-        ].map(([n, title, copy]) => (
-          <div key={n}>
-            <span>{n}</span>
+      <ol className="sell-steps">
+        {SELL_STEPS.map(([title, copy], i) => (
+          <li key={title}>
+            <span>0{i + 1}</span>
             <div>
               <h3>{title}</h3>
               <p>{copy}</p>
             </div>
-            <ArrowUpRight size={17} />
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

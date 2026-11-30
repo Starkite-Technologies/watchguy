@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { money } from "@/lib/demo";
 import { BotCheck } from "./bot-check";
+import { PhotoError, preparePhotos } from "@/lib/prepare-photo";
 type Values = {
   name: string;
   email: string;
@@ -65,7 +66,8 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
     [progress, setProgress] = useState(0),
     [reference, setReference] = useState(""),
     [token, setToken] = useState(""),
-    [botKey, setBotKey] = useState(0);
+    [botKey, setBotKey] = useState(0),
+    [preparing, setPreparing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const urls = files.map((f) => URL.createObjectURL(f));
@@ -118,24 +120,25 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
     setError("");
     requestAnimationFrame(() => heading.current?.focus());
   }
-  function addFiles(incoming: File[]) {
-    const selected = [...files, ...incoming];
-    if (selected.length > 6) {
+  async function addFiles(incoming: File[]) {
+    if (files.length + incoming.length > 6) {
       setError("Please choose no more than six photographs.");
       return;
     }
-    if (
-      selected.some(
-        (f) =>
-          !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
-          f.size > 4 * 1024 * 1024,
-      )
-    ) {
-      setError("Use JPG, PNG or WebP files under 4 MB each.");
-      return;
-    }
-    setFiles(selected);
+    setPreparing(true);
     setError("");
+    try {
+      const ready = await preparePhotos(incoming);
+      setFiles((current) => [...current, ...ready].slice(0, 6));
+    } catch (e) {
+      setError(
+        e instanceof PhotoError
+          ? e.message
+          : "A photo could not be prepared. Please try a different one.",
+      );
+    } finally {
+      setPreparing(false);
+    }
   }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -370,10 +373,15 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
               <Upload size={27} />
               <strong>Add your photographs</strong>
               <span>Front, back, side, clasp, and close-up details</span>
-              <small>3–6 JPG, PNG or WebP files · max 4 MB each</small>
+              <small>
+                {preparing
+                  ? "Preparing your photos…"
+                  : "3 to 6 photos, straight from your phone or camera"}
+              </small>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
+                disabled={preparing}
                 multiple
                 aria-label="Upload watch photographs"
                 onChange={(e) => {
@@ -513,7 +521,7 @@ export function SellForm({ demo = false }: { demo?: boolean }) {
           <button
             type="submit"
             className="button button-dark"
-            disabled={working}
+            disabled={working || preparing}
           >
             {working ? (
               <>

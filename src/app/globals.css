@@ -3,7 +3,7 @@
   --color-obsidian: #0b3d2e;
   --color-ivory: #f4efe4;
   --color-champagne: #7a5c2b;
-  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif;
 }
 :root {
   /* Luxury Time Namibia brand colours (asset pack brand-tokens.css) */
@@ -21,9 +21,11 @@
   --surface: #ffffff; /* cards, inputs, light header */
   --navy: #0b3d2e; /* brand green: header, footer, buttons */
   --on-dark: #f4efe4; /* cream on green */
-  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  /* Archivo everywhere (headings and text), like TAG Heuer's site. */
+  --serif:
+    "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif;
   --sans:
-    "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 /* On green surfaces, use full gold and lighter greys. */
@@ -6045,4 +6047,136 @@ ol.sell-steps p {
 }
 .legal-page a svg {
   vertical-align: -2px;
+}
+
+/* ---------------------------------------------------------------------------
+   Typography: Archivo throughout. Headings are set in a firm weight with tight
+   spacing; the second line of a heading is gold rather than italic; menus and
+   buttons are in capitals, as on TAG Heuer's site.
+   ------------------------------------------------------------------------- */
+body {
+  font-family: var(--sans);
+  font-feature-settings: "kern", "liga";
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+.home-hero h1,
+.lt-summary h1,
+.lt-page-head h1 {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+h1 em,
+h2 em,
+h3 em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--gold);
+}
+.home-hero h1 {
+  font-size: clamp(38px, 4vw, 58px);
+  line-height: 1.06;
+}
+.lt-summary h1 {
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1.15;
+}
+.lt-paulo-note p {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 400;
+}
+.desktop-nav > a,
+.header-contact,
+.mobile-menu-dialog nav a,
+.button,
+.lt-button,
+.text-link,
+.hero-secondary {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.desktop-nav > a {
+  font-size: 13px;
+}
+.header-contact,
+.button,
+.lt-button,
+.text-link,
+.hero-secondary {
+  font-size: 13px;
+}
+.lt-card-model,
+.lt-card-model a {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.home-brands span,
+.sell-steps h3,
+.home-auth-steps h3,
+.auth-steps h2,
+.lt-proforma h2 {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.home-brands span {
+  font-size: 19px;
+}
+.sell-steps h3,
+.home-auth-steps h3 {
+  font-size: 20px;
+}
+
+/* No italics anywhere: Archivo has none in use, and the gold colour does the
+   emphasis. */
+em {
+  font-style: normal !important;
+}
+/* Tablets: the hero photo fills the width, so darken it from the bottom where
+   the text sits. */
+@media (max-width: 1100px) {
+  .home-hero::after {
+    background: linear-gradient(
+      0deg,
+      rgba(4, 20, 15, 0.94) 0%,
+      rgba(4, 20, 15, 0.72) 50%,
+      rgba(4, 20, 15, 0.2) 100%
+    );
+  }
+}
+/* Phones: one field per row so inputs are wide enough to type in. */
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .lt-notify-row {
+    flex-wrap: wrap;
+  }
+  .lt-notify-row input {
+    flex-basis: 100%;
+  }
+  .lt-notify-row .lt-button {
+    width: 100%;
+  }
+  .lt-proforma dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .home-hero-kicker {
+    font-size: 11px;
+  }
+}
+/* Keep the WhatsApp button clear of the watch page's sticky Reserve bar. */
+@media (max-width: 960px) {
+  body:has(.lt-sticky-bar) .wa-float {
+    bottom: 84px;
+  }
 }

@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { brand } from "@/config/brand";
-import "@fontsource/cormorant-garamond/latin-500.css";
-import "@fontsource/cormorant-garamond/latin-600.css";
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
-import "@fontsource-variable/inter/index.css";
+// One family for the whole site: Archivo, a free grotesque close to the
+// lettering on TAG Heuer's website.
+import "@fontsource-variable/archivo/index.css";
 import "./globals.css";
 import { themeScript } from "@/components/theme-toggle";
 import { WhatsAppFloat } from "@/components/whatsapp-float";

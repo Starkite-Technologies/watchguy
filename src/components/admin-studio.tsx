@@ -38,6 +38,7 @@ import { brand as storeBrand } from "@/config/brand";
 const seoContext = { siteName: storeBrand.name, location: storeBrand.location };
 import { money } from "@/lib/demo";
 import { DEFAULT_ANGLES } from "@/lib/photos";
+import { preparePhotos } from "@/lib/prepare-photo";
 type Enquiry = {
   id: string;
   name: string;
@@ -467,8 +468,9 @@ export function AdminStudio() {
     setUploading(true);
     setError("");
     try {
+      const ready = await preparePhotos(files);
       const body = new FormData();
-      files.forEach((f) => body.append("photos", f));
+      ready.forEach((f) => body.append("photos", f));
       const result = await request("/api/admin/uploads", "POST", body);
       setEditor((w) =>
         w ? { ...w, images: [...w.images, ...result.images] } : null,
@@ -1412,15 +1414,15 @@ export function AdminStudio() {
                   : "Upload product photographs"}
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/*"
                   multiple
                   disabled={uploading}
                   onChange={(e) => upload([...(e.target.files || [])])}
                 />
               </label>
               <p className="field-note">
-                Up to 8 photos, 4 MB each. Images are optimized and stripped of
-                embedded metadata.
+                Up to 8 photos, straight from your phone or camera. They are
+                resized, optimized and stripped of embedded metadata.
               </p>
               <p className="field-note">
                 Say what each photo shows. It becomes the photo description
