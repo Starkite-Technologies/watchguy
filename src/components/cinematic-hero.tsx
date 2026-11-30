@@ -28,7 +28,7 @@ export function CinematicHero({
       <motion.div className="hero-image" style={{ y: reduced ? 0 : y }}>
         <img
           src={brand.heroImage}
-          alt="Steel chronograph wristwatch on a dark background"
+          alt="Breitling Navitimer 01 chronograph"
           fetchPriority="high"
         />
       </motion.div>

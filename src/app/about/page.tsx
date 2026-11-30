@@ -41,7 +41,7 @@ export default async function About() {
         <section className="about-art">
           <img
             src={brand.heroImage}
-            alt="Close-up of a steel chronograph"
+            alt="Breitling Navitimer 01 chronograph"
           />
           <span>THE BEAUTY IS IN THE DETAILS.</span>
         </section>

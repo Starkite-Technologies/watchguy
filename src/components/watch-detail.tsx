@@ -50,8 +50,11 @@ export function WatchDetail({
   useEffect(() => setUrl(window.location.href), []);
   const name = watchName(watch);
   const whatsapp = brand.whatsapp.replace(/\D/g, "");
+  const priced = watch.price > 0;
   const waText =
-    `Hello, I’m interested in the ${name}, listed at ${money(watch.price)}. ` +
+    (priced
+      ? `Hello, I’m interested in the ${name}, listed at ${money(watch.price)}. `
+      : `Hello, I’m interested in the ${name}. Could you send me the price? `) +
     url;
   const waLink =
     "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(waText);
@@ -64,9 +67,11 @@ export function WatchDetail({
         days: watch.depositHoldDays ?? 7,
       }
     : null;
-  const available = status === "AVAILABLE";
+  const available = status === "AVAILABLE" && priced;
+  const onRequest = status === "AVAILABLE" && !priced;
   const sold = status === "SOLD";
-  const statusLabel = available ? "Available" : sold ? "Sold" : "Reserved";
+  const statusLabel =
+    status === "AVAILABLE" ? "Available" : sold ? "Sold" : "Reserved";
 
   return (
     <>
@@ -138,10 +143,19 @@ export function WatchDetail({
           <p className="lt-card-brand">{watch.brand}</p>
           <h1>{name}</h1>
           <ul className="lt-facts" aria-label="Key details">
-            <li>{watch.box ? <Check size={15} /> : <Minus size={15} />} Box</li>
-            <li>
-              {watch.papers ? <Check size={15} /> : <Minus size={15} />} Papers
-            </li>
+            {priced || watch.box || watch.papers ? (
+              <>
+                <li>
+                  {watch.box ? <Check size={15} /> : <Minus size={15} />} Box
+                </li>
+                <li>
+                  {watch.papers ? <Check size={15} /> : <Minus size={15} />}{" "}
+                  Papers
+                </li>
+              </>
+            ) : (
+              <li>Box and papers: ask us</li>
+            )}
             {watch.year && <li>Year {watch.year}</li>}
             <li>Condition: {watch.condition}</li>
           </ul>
@@ -173,6 +187,11 @@ export function WatchDetail({
                   <HandCoins size={17} aria-hidden="true" /> Make an offer
                 </button>
               </>
+            )}
+            {onRequest && (
+              <Link className="lt-button" href="/contact">
+                Ask for the price
+              </Link>
             )}
             {status === "RESERVED" && <NotifyForm watchId={watch.id} />}
             {sold && (

@@ -22,7 +22,7 @@ export function HomeHero({
       <img
         className="home-hero-image"
         src={brand.heroImage}
-        alt="Pre-owned luxury watches from Luxury Time Namibia"
+        alt="Breitling Navitimer 01 chronograph from Luxury Time Namibia"
         fetchPriority="high"
       />
       <div className="home-hero-copy">
@@ -40,8 +40,14 @@ export function HomeHero({
         </h1>
         <p>{subtitle}</p>
         <div className="hero-buttons">
-          <Link href="/collection" className="button button-ivory">
-            Browse the collection <ArrowUpRight size={18} />
+          <Link
+            href="/collection?sort=newest"
+            className="button button-ivory"
+          >
+            See new arrivals <ArrowUpRight size={18} />
+          </Link>
+          <Link href="/collection" className="hero-secondary">
+            Browse the collection <ArrowUpRight size={15} />
           </Link>
           <Link href="/sell" className="hero-secondary">
             Sell or trade your watch <ArrowUpRight size={15} />
