@@ -28,8 +28,10 @@ function workerClient(): PrismaClient | undefined {
   if (!url) return undefined;
   const perRequest = requestClients.get(context.ctx);
   if (perRequest) return perRequest;
-  // maxUses: 1 so a socket is never reused by a later request.
-  const client = makeClient(url, 1, 1);
+  // Up to 4 sockets so a page's parallel queries really run in parallel
+  // (Workers allow 6 open connections per request). The client and its
+  // sockets belong to this request only and are dropped with it.
+  const client = makeClient(url, 4);
   requestClients.set(context.ctx, client);
   return client;
 }
