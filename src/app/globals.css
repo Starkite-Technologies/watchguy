@@ -6407,3 +6407,117 @@ textarea {
     min-height: 460px !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Hero: the text sits in normal flow below the header, so it can never slide
+   under it. The band grows if the text needs more room (short screens).
+   ------------------------------------------------------------------------- */
+.home-hero {
+  display: flex !important;
+  align-items: flex-end;
+  height: auto !important;
+  min-height: min(66svh, 620px) !important;
+  padding: 128px 6% 56px;
+}
+.home-hero-copy {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  height: auto !important;
+  max-width: 640px;
+  padding: 0 !important;
+  display: block !important;
+}
+@media (max-width: 640px) {
+  .home-hero {
+    min-height: 560px !important;
+    padding: 112px 6% 40px;
+  }
+}
+
+/* Home button in the header */
+.header-home {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: inherit;
+}
+.header-home[aria-current="page"] {
+  color: var(--gold);
+}
+.mobile-menu-dialog nav a.menu-home {
+  justify-content: flex-start;
+}
+.mobile-menu-dialog nav a.menu-home svg {
+  margin-left: 0;
+  color: var(--gold);
+}
+
+/* ---------------------------------------------------------------------------
+   Footer: even columns, logo aligned with its text, bottom links that wrap
+   cleanly, and room for the WhatsApp button on phones.
+   ------------------------------------------------------------------------- */
+.footer-main {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 48px !important;
+  align-items: start;
+}
+.footer-main > div:first-child .brand-logo {
+  justify-content: flex-start;
+}
+.footer-main > div:first-child .brand-logo.stacked img {
+  height: 84px;
+}
+.footer-links > a {
+  overflow-wrap: anywhere;
+}
+.footer-bottom {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 12px;
+}
+.footer-bottom > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.footer-bottom a {
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  .footer-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 36px 28px !important;
+  }
+  .footer-main > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .footer-intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .footer-bottom > div {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .site-footer {
+    padding-bottom: 96px !important; /* room for the WhatsApp button */
+  }
+}
+.footer-links > a {
+  overflow-wrap: normal !important;
+  flex-wrap: wrap;
+  column-gap: 6px !important;
+}
+.footer-handle {
+  white-space: nowrap;
+}
