@@ -146,6 +146,17 @@ export function Header() {
             ))}
           </nav>
           <span className="eyebrow">{brand.address}</span>
+          {/* Beside the menu panel: the homepage watch, like TAG Heuer's menu.
+              Clicking it goes to the homepage. */}
+          <DialogClose asChild>
+            <Link href="/" className="menu-visual" aria-label="Go to the homepage">
+              <img src={brand.heroImage} alt="" />
+              <span>
+                Fine watches, honestly described.
+                <small>Browse the collection</small>
+              </span>
+            </Link>
+          </DialogClose>
         </DialogContent>
       </Dialog>
     </>
