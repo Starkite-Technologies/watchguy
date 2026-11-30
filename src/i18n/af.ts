@@ -1,5 +1,6 @@
 // Afrikaans translations. The English text is the key.
 const dict: Record<string, string> = {
+  "Hand-selected, checked by our watchmaker and certified before it is listed.": "Met die hand gekies, deur ons horlosiemaker nagegaan en gesertifiseer voordat dit gelys word.",
   "Price on request": "Prys op aanvraag",
   "(Windhoek time). We have emailed you this pro-forma invoice.": "(Windhoek-tyd). Ons het hierdie pro forma-faktuur aan jou gee-pos.",
   "1 day": "1 dag",

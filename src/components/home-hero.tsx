@@ -40,7 +40,7 @@ export async function HomeHero({
             </>
           )}
         </h1>
-        <p>{subtitle}</p>
+        <p className="home-hero-sub">{subtitle}</p>
         <div className="hero-buttons">
           <Link
             href="/collection?sort=newest"
@@ -48,7 +48,7 @@ export async function HomeHero({
           >
             {t("See new arrivals")} <ArrowUpRight size={18} />
           </Link>
-          <Link href="/collection" className="hero-secondary">
+          <Link href="/collection" className="hero-secondary hero-browse">
             {t("Browse the collection")} <ArrowUpRight size={15} />
           </Link>
           <Link href="/sell" className="hero-secondary">

@@ -1,5 +1,6 @@
 // French translations. The English text is the key.
 const dict: Record<string, string> = {
+  "Hand-selected, checked by our watchmaker and certified before it is listed.": "Sélectionnée à la main, contrôlée par notre horloger et certifiée avant sa mise en ligne.",
   "Price on request": "Prix sur demande",
   "(Windhoek time). We have emailed you this pro-forma invoice.": "(heure de Windhoek). Nous vous avons envoyé cette facture pro forma par e-mail.",
   "1 day": "1 jour",
