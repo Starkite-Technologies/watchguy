@@ -6521,3 +6521,43 @@ textarea {
 .footer-handle {
   white-space: nowrap;
 }
+
+/* No green blurred veil over the page when the menu or a form opens. The
+   menu has none at all; forms get a light, clear shade so they stand out. */
+.dialog-overlay {
+  background: rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body:has(.mobile-menu-dialog) .dialog-overlay {
+  background: transparent !important;
+}
+.mobile-menu-dialog {
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.18);
+}
+
+/* "Designed by Starkite Technologies" clearly visible. */
+.footer-bottom .footer-credit {
+  color: var(--gold-light) !important;
+  opacity: 1 !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--gold-light) 50%, transparent);
+}
+
+/* WhatsApp button sits higher, clear of the page edge and footer links. */
+.wa-float {
+  bottom: 96px !important;
+}
+@media (max-width: 640px) {
+  .wa-float {
+    bottom: 88px !important;
+  }
+}
+@media (max-width: 960px) {
+  body:has(.lt-sticky-bar) .wa-float {
+    bottom: 150px !important;
+  }
+}
