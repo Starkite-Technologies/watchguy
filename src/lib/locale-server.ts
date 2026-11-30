@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { db, databaseConfigured } from "./db";
 import {
   CURRENCY_COOKIE,
@@ -51,7 +52,34 @@ async function fetchRates(): Promise<Rates | null> {
   return null;
 }
 
-/** Today's rates, refreshed at most once a day and kept in the database. */
+async function refreshRates(): Promise<Rates | null> {
+  const fresh = await fetchRates();
+  if (!fresh) return null;
+  try {
+    await db.siteContent.upsert({
+      where: { id: FX_ID },
+      create: { id: FX_ID, content: fresh },
+      update: { content: fresh },
+    });
+  } catch {}
+  return fresh;
+}
+
+/** Run work after the response is sent, when the platform allows it. */
+function later(work: Promise<unknown>) {
+  try {
+    getCloudflareContext().ctx.waitUntil(work);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Today's rates, kept in the database. A visitor never waits for the rates
+ * service: stale or missing rates are refreshed in the background, and until
+ * then prices show in N$ (or at yesterday's rate).
+ */
 export async function getRates(): Promise<Rates> {
   if (!databaseConfigured()) return {};
   let saved: Rates = {};
@@ -63,16 +91,8 @@ export async function getRates(): Promise<Rates> {
   }
   const age = saved.fetchedAt ? Date.now() - Date.parse(saved.fetchedAt) : Infinity;
   if (age < DAY) return saved;
-  const fresh = await fetchRates();
-  if (!fresh) return saved;
-  try {
-    await db.siteContent.upsert({
-      where: { id: FX_ID },
-      create: { id: FX_ID, content: fresh },
-      update: { content: fresh },
-    });
-  } catch {}
-  return fresh;
+  if (later(refreshRates())) return saved;
+  return (await refreshRates()) || saved;
 }
 
 export const getLocale = cache(async function getLocale(): Promise<{
