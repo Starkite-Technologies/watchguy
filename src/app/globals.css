@@ -6230,3 +6230,21 @@ em {
     object-position: 65% center;
   }
 }
+/* Square photo frames everywhere, matching the square photos the upload
+   step produces, so new photos fill their frame exactly. */
+.lt-card-photo {
+  aspect-ratio: 1 / 1;
+}
+/* Previews in the sell form and admin show the whole photo too. */
+.photo-preview-grid img,
+.studio img:not(.logo-green):not(.logo-cream) {
+  object-fit: contain;
+  background: var(--paper);
+}
+/* Light mode: frame colour matches a typical studio photo background, so
+   photos that aren't square don't show bands at the sides. */
+:root:not([data-theme="dark"]) .lt-card-photo,
+:root:not([data-theme="dark"]) .lt-gallery-main,
+:root:not([data-theme="dark"]) .lt-thumbs button {
+  background: #f3ece3;
+}

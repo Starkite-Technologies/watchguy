@@ -34,7 +34,44 @@ function toBlob(canvas: HTMLCanvasElement, quality: number) {
   );
 }
 
-/** Make one photo ready to upload: right size and a type the server takes. */
+/**
+ * Average colour of the photo's outer edge, used to fill the space around it
+ * when it is placed on a square canvas, so the padding blends in.
+ */
+function edgeColour(
+  image: CanvasImageSource,
+  width: number,
+  height: number,
+): string {
+  const probe = document.createElement("canvas");
+  probe.width = 64;
+  probe.height = 64;
+  const ctx = probe.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return "#ffffff";
+  ctx.drawImage(image, 0, 0, width, height, 0, 0, 64, 64);
+  const { data } = ctx.getImageData(0, 0, 64, 64);
+  let r = 0,
+    g = 0,
+    b = 0,
+    n = 0;
+  for (let y = 0; y < 64; y++)
+    for (let x = 0; x < 64; x++) {
+      if (x > 1 && x < 62 && y > 1 && y < 62) continue; // edge pixels only
+      const i = (y * 64 + x) * 4;
+      const see = data[i + 3] / 255; // transparent edges count as white
+      r += data[i] * see + 255 * (1 - see);
+      g += data[i + 1] * see + 255 * (1 - see);
+      b += data[i + 2] * see + 255 * (1 - see);
+      n++;
+    }
+  return `rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`;
+}
+
+/**
+ * Make one photo ready to upload: right size, a type the server takes, and
+ * placed whole in the middle of a square, so it fills the site's square photo
+ * frames exactly without anything being cut off.
+ */
 export async function preparePhoto(file: File): Promise<File> {
   const usable = file.size <= MAX_BYTES && SERVER_TYPES.includes(file.type);
   let image: ImageBitmap | HTMLImageElement;
@@ -49,14 +86,23 @@ export async function preparePhoto(file: File): Promise<File> {
   const width = "naturalWidth" in image ? image.naturalWidth : image.width;
   const height = "naturalHeight" in image ? image.naturalHeight : image.height;
   const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
+  const drawW = Math.round(width * scale);
+  const drawH = Math.round(height * scale);
+  const side = Math.max(drawW, drawH);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  canvas.width = side;
+  canvas.height = side;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new PhotoError("Your browser could not prepare the photo.");
-  ctx.fillStyle = "#fff"; // transparent PNGs get a white background
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = edgeColour(image, width, height);
+  ctx.fillRect(0, 0, side, side);
+  ctx.drawImage(
+    image,
+    Math.round((side - drawW) / 2),
+    Math.round((side - drawH) / 2),
+    drawW,
+    drawH,
+  );
   if ("close" in image) image.close();
   for (const quality of [0.86, 0.78, 0.68, 0.55]) {
     const blob = await toBlob(canvas, quality);
