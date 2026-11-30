@@ -2,8 +2,6 @@
 -- Sold watches stay published (shown with a Sold tag); only archived ones must be hidden.
 ALTER TABLE "Watch" DROP CONSTRAINT "Watch_terminal_unpublished";
 ALTER TABLE "Watch" ADD CONSTRAINT "Watch_archived_unpublished" CHECK (availability <> 'ARCHIVED' OR published = false);
--- Deposit settings stay sensible.
-ALTER TABLE "Watch" ADD CONSTRAINT "Watch_deposit_range" CHECK ("depositPercent" BETWEEN 1 AND 100 AND "depositHoldDays" BETWEEN 1 AND 60);
 
 CREATE TYPE "OrderStatus" AS ENUM ('RESERVED', 'PAID', 'EXPIRED', 'CANCELLED');
 
@@ -19,6 +17,8 @@ ALTER TABLE "Watch" ADD COLUMN "depositMode" BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE "Watch" ADD COLUMN "depositPercent" INTEGER NOT NULL DEFAULT 10;
 ALTER TABLE "Watch" ADD COLUMN "depositHoldDays" INTEGER NOT NULL DEFAULT 7;
 ALTER TABLE "Watch" ADD COLUMN "soldAt" TIMESTAMP(3);
+-- Deposit settings stay sensible.
+ALTER TABLE "Watch" ADD CONSTRAINT "Watch_deposit_range" CHECK ("depositPercent" BETWEEN 1 AND 100 AND "depositHoldDays" BETWEEN 1 AND 60);
 CREATE UNIQUE INDEX "Watch_certificateNumber_key" ON "Watch"("certificateNumber");
 
 ALTER TABLE "WatchImage" ADD COLUMN "alt" TEXT;
