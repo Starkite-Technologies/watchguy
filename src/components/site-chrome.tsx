@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
-import { LocaleSwitcher, useT } from "./locale";
+import { LocaleSwitcher, useLocale, useT } from "./locale";
+import { brandPath } from "@/lib/brands";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -67,6 +68,15 @@ export const NAV = [
   ["/contact", "Contact us"],
 ] as const;
 
+/** Short labels for the desktop bar (the menu keeps the full NAV). */
+export const BAR_NAV = [
+  ["/collection", "Shop"],
+  ["/source", "Source a watch"],
+  ["/sell", "Sell"],
+  ["/contact", "Contact us"],
+  ["/about", "About"],
+] as const;
+
 export function Header() {
   const path = usePathname(),
     [scrolled, setScrolled] = useState(false),
@@ -83,13 +93,12 @@ export function Header() {
     return () => window.removeEventListener("scroll", update);
   }, [path]);
   useEffect(() => setOpen(false), [path]);
-  const light = path !== "/" || scrolled;
   return (
     <>
-      <header className={"site-header " + (light ? "light" : "")}>
-        <Logo dark={light} />
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {NAV.slice(0, -1).map(([href, label]) => (
+      <header className={"site-header solid" + (scrolled ? " scrolled" : "")}>
+        <Logo />
+        <nav className="desktop-nav bar-nav" aria-label="Main navigation">
+          {BAR_NAV.map(([href, label]) => (
             <Link
               key={href}
               href={href}
@@ -112,9 +121,6 @@ export function Header() {
           <ThemeToggle />
           <Link href="/collection?focus=search" aria-label={t("Search watches")}>
             <Search size={18} />
-          </Link>
-          <Link href="/contact" className="header-contact">
-            {t("Contact us")} <ArrowUpRight size={16} />
           </Link>
           <button
             className="mobile-menu-button"
@@ -178,89 +184,83 @@ export function Header() {
 }
 export function Footer() {
   const t = useT();
+  const { brands = [] } = useLocale();
   const whatsapp = brand.whatsapp.replace(/\D/g, "");
   return (
-    <footer className="site-footer">
-      <div className="footer-intro">
-        <div>
-          <span className="eyebrow">{t("A PERSONAL CONNECTION")}</span>
-          <h2>
-            {t("Good things begin")}
-            <br />
-            {t("with a")} <em>{t("conversation.")}</em>
-          </h2>
-        </div>
-        <Link
-          href={whatsapp ? "https://wa.me/" + whatsapp : "/contact"}
-          className="footer-chat"
-        >
-          {whatsapp ? <MessageCircle size={20} /> : null}
-          <span>{whatsapp ? t("Chat on WhatsApp") : t("Let’s talk time")}</span>
-          <ArrowUpRight size={25} />
-        </Link>
-      </div>
-      <div className="footer-main">
-        <div>
+    <footer className="site-footer lt-footer">
+      <div className="lt-footer-grid">
+        <div className="lt-footer-brand">
           <Logo stacked />
           <p>
-            {t(brand.tagline)}
-            <br />
-            {t(brand.address)}
-          </p>
-          <p className="footer-contact">
-            <a href={"mailto:" + brand.email}>{brand.email}</a>
-            <br />
-            <a href={"tel:" + brand.phone.replace(/\s/g, "")}>{brand.phone}</a>
+            {t(
+              "Pre-owned luxury watches, checked by our watchmaker and certified in Windhoek, Namibia.",
+            )}
           </p>
         </div>
-        <div className="footer-links">
-          <span>{t("EXPLORE")}</span>
-          <Link href="/">{t("Home")}</Link>
-          {NAV.map(([href, label]) => (
-            <Link key={href} href={href}>
-              {t(label)}
-            </Link>
-          ))}
-          <Link href="/authenticate#verify">{t("Verify a certificate")}</Link>
-        </div>
-        <div className="footer-links">
-          <span>{t("FOLLOW US")}</span>
-          <a href={brand.instagram} target="_blank" rel="noopener noreferrer">
-            Instagram{" "}
-            <span className="footer-handle">{brand.instagramHandle}</span>{" "}
-            <ArrowUpRight size={12} />
-          </a>
-          <a href={brand.facebook} target="_blank" rel="noopener noreferrer">
-            Facebook <ArrowUpRight size={12} />
-          </a>
-          <p>
-            {t("Considered timepieces.")}
-            <br />
-            {t("Personal connections.")}
-          </p>
-        </div>
-      </div>
-      <div className="footer-bottom">
-        <span>
-          © {new Date().getFullYear()} {brand.name}
-        </span>
         <div>
+          <span className="lt-footer-head">{t("VISIT US")}</span>
+          <p>{t(brand.address)}</p>
+          <p className="lt-footer-muted">{t("Viewings by appointment only.")}</p>
+        </div>
+        <div>
+          <span className="lt-footer-head">{t("TALK TO US")}</span>
+          <a href={"tel:" + brand.phone.replace(/\s/g, "")}>{brand.phone}</a>
+          {whatsapp && (
+            <a href={"https://wa.me/" + whatsapp} target="_blank" rel="noopener noreferrer">
+              WhatsApp {brand.phone}
+            </a>
+          )}
+          <a href={"mailto:" + brand.email}>{brand.email}</a>
+        </div>
+        <div>
+          <span className="lt-footer-head">{t("POLICIES")}</span>
+          <Link href="/authenticate">{t("How we authenticate")}</Link>
+          <Link href="/authenticate#verify">{t("Verify a certificate")}</Link>
           <Link href="/buyer-terms">{t("Buyer terms")}</Link>
           <Link href="/privacy">{t("Privacy policy")}</Link>
           <Link href="/terms">{t("Terms & conditions")}</Link>
-          <a
-            href="https://www.starkitetechnologies.com/"
-            target="_blank"
-            rel="noopener"
-            className="footer-credit"
-          >
-            {t("Designed by Starkite Technologies")}
-          </a>
         </div>
+      </div>
+      <div className="lt-footer-row">
+        <Link href="/sell">{t("Sell your watch")}</Link>
+        <Link href="/source">{t("Source a watch")}</Link>
+        <a href={brand.instagram} target="_blank" rel="noopener noreferrer">
+          Instagram <span className="footer-handle">{brand.instagramHandle}</span>
+        </a>
+        <a href={brand.facebook} target="_blank" rel="noopener noreferrer">
+          Facebook
+        </a>
+      </div>
+      {brands.length > 0 && (
+        <div className="lt-footer-brands">
+          <span className="lt-footer-head">{t("BRANDS IN STOCK")}</span>
+          <div>
+            {brands.map((b) => (
+              <Link key={b} href={brandPath(b)}>
+                {b}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="lt-footer-bottom">
+        <span>
+          © {new Date().getFullYear()} {brand.name}.{" "}
+          {t("All rights reserved.")}
+        </span>
+        <a
+          href="https://www.starkitetechnologies.com/"
+          target="_blank"
+          rel="noopener"
+          className="footer-credit"
+        >
+          {t("Designed by Starkite Technologies")}
+        </a>
       </div>
     </footer>
   );
 }
+
 export function SectionLabel({
   children,
   index,

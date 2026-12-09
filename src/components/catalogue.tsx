@@ -83,12 +83,22 @@ export function WatchCard({
         )}
       </Link>
       <div className="lt-card-body">
-        <p className="lt-card-brand">{watch.brand}</p>
-        <h3 className="lt-card-model">
+        <h3 className="lt-card-title">
           <Link href={href}>
-            {watch.model}
+            <span>{watch.brand}</span>
+            <span className="lt-sep" aria-hidden="true">
+              {" "}
+              -{" "}
+            </span>
+            <span>{watch.model}</span>
             {watch.reference && (
-              <span className="lt-card-ref"> {t("Ref.")} {watch.reference}</span>
+              <>
+                <span className="lt-sep" aria-hidden="true">
+                  {" "}
+                  -{" "}
+                </span>
+                <span>{watch.reference}</span>
+              </>
             )}
           </Link>
         </h3>
