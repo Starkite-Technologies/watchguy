@@ -7075,3 +7075,206 @@ summary,
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Live hero: a faint watch dial that keeps the visitor's real time, our own
+   watches drifting past in two columns, and a slow light across the photo.
+   Transform-only animations; all of it stops for reduced-motion users.
+   ------------------------------------------------------------------------- */
+.home-hero-image {
+  transform-origin: 78% 50%;
+  animation: hero-breathe 18s ease-in-out infinite alternate;
+}
+@keyframes hero-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+.home-hero-sheen {
+  position: absolute;
+  inset: 0 0 0 45%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.home-hero-sheen::before {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 238, 205, 0.09) 50%,
+    transparent 58%
+  );
+  animation: hero-sheen 11s ease-in-out infinite;
+}
+@keyframes hero-sheen {
+  0%, 35% { transform: translateX(-60%); }
+  75%, 100% { transform: translateX(60%); }
+}
+
+.hero-dial {
+  --d: min(74vh, 620px);
+  position: absolute;
+  z-index: 0;
+  width: var(--d);
+  height: var(--d);
+  left: calc(24% - var(--d) / 2);
+  top: 50%;
+  margin-top: calc(var(--d) / -2);
+  pointer-events: none;
+  opacity: 0.42;
+}
+.hero-dial svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(201, 168, 106, 0.32);
+  stroke-width: 0.35;
+}
+.hero-dial .faint { stroke: rgba(201, 168, 106, 0.16); }
+.hero-dial-guilloche circle {
+  stroke: rgba(201, 168, 106, 0.1);
+  stroke-width: 0.25;
+}
+.hero-dial .tick { stroke-width: 0.5; }
+.hero-dial .tick.major { stroke: rgba(201, 168, 106, 0.55); stroke-width: 1.1; }
+.hero-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  transform-origin: 50% 100%;
+  background: rgba(201, 168, 106, 0.3);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  animation: hero-turn linear infinite;
+}
+.hero-hand.hour { height: 24%; width: 4px; margin-left: -2px; animation-duration: 43200s; animation-delay: var(--hour, 0s); }
+.hero-hand.minute { height: 36%; width: 3px; margin-left: -1.5px; animation-duration: 3600s; animation-delay: var(--min, 0s); }
+.hero-hand.second {
+  height: 44%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: rgba(201, 168, 106, 0.6);
+  animation-duration: 60s;
+  animation-delay: var(--sec, 0s);
+}
+.hero-dial.is-live .hero-hand { opacity: 1; }
+.hero-dial-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  opacity: 0.7;
+}
+@keyframes hero-turn {
+  to { transform: rotate(360deg); }
+}
+
+.hero-reel {
+  display: none;
+}
+@media (min-width: 1440px) {
+  .home-hero-copy {
+    max-width: min(640px, calc(36vw - 40px)) !important;
+  }
+  .hero-reel {
+    position: absolute;
+    z-index: 0;
+    top: 96px;
+    bottom: 0;
+    left: calc(42vw - 8px);
+    width: clamp(240px, 17vw, 340px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
+  }
+  .hero-reel-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: hero-reel-up 46s linear infinite;
+    will-change: transform;
+  }
+  .hero-reel-col.down {
+    animation-name: hero-reel-down;
+    animation-duration: 54s;
+  }
+  .hero-reel:hover .hero-reel-col {
+    animation-play-state: paused;
+  }
+  .hero-reel-card {
+    display: block;
+    flex: none;
+    border: 1px solid rgba(201, 168, 106, 0.28);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b0b0d;
+    color: #e9e3d6;
+    transition: border-color 0.3s ease;
+  }
+  .hero-reel-card:hover,
+  .hero-reel-card:focus-visible {
+    border-color: var(--gold-light);
+  }
+  .hero-reel-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    filter: brightness(0.9) saturate(0.95);
+    transition: filter 0.3s ease;
+  }
+  .hero-reel-card:hover img {
+    filter: none;
+  }
+  .hero-reel-card span {
+    display: block;
+    padding: 8px 10px 10px;
+    font-size: 11px;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-reel-card b {
+    display: block;
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+  }
+}
+@keyframes hero-reel-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-50% - 7px)); }
+}
+@keyframes hero-reel-down {
+  from { transform: translateY(calc(-50% - 7px)); }
+  to { transform: translateY(0); }
+}
+/* Tablets and phones: the photo fills the band, so keep only its slow
+   movement and the light. */
+@media (max-width: 1100px) {
+  .hero-dial { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-image,
+  .home-hero-sheen::before,
+  .hero-reel-col {
+    animation: none !important;
+  }
+  .hero-hand { display: none; }
+}
