@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { brand } from "@/config/brand";
 import { getT } from "@/lib/locale-server";
 
+/** The watch shown in the framed panel beside the headline. */
+const HERO_PHOTO = "/images/stock/breitling-chronomat-44-cb0110-1.webp";
+const HERO_LINK = "/watches/breitling-chronomat-44-cb0110";
+
 /**
- * Short, photo-led opening: our watches first, then two buttons. The headline
- * comes from admin (Homepage content). The part after the first full stop is
- * shown on its own line in italics.
+ * Split opening: kicker, large serif headline, one line of copy and two
+ * buttons on the left; one of our watches in a framed panel on the right.
+ * The headline and line of copy come from admin (Homepage content).
  */
 export async function HomeHero({
   title,
@@ -16,46 +18,28 @@ export async function HomeHero({
   subtitle: string;
 }) {
   const t = await getT();
-  const cut = title.indexOf(". ");
-  const [first, second] =
-    cut > 0 ? [title.slice(0, cut + 1), title.slice(cut + 2)] : [title, ""];
   return (
-    <section className="home-hero" id="hero">
-      <img
-        className="home-hero-image"
-        src={brand.heroImage}
-        alt={t("Breitling Navitimer 01 chronograph from Luxury Time Namibia")}
-        fetchPriority="high"
-      />
-      <div className="home-hero-copy">
-        <p className="home-hero-kicker">
-          {t("Pre-owned luxury watches")} · {t(brand.address)}
-        </p>
-        <h1>
-          {first}
-          {second && (
-            <>
-              <br />
-              <em>{second}</em>
-            </>
-          )}
-        </h1>
-        <p className="home-hero-sub">{subtitle}</p>
-        <div className="hero-buttons">
-          <Link
-            href="/collection?sort=newest"
-            className="button button-ivory"
-          >
-            {t("See new arrivals")} <ArrowUpRight size={18} />
+    <section className="lt-hero" id="hero">
+      <div className="lt-hero-copy">
+        <p className="lt-kicker">{t("Pre-owned, inspected and certified")}</p>
+        <h1>{title}</h1>
+        <p className="lt-hero-sub">{subtitle}</p>
+        <div className="lt-hero-buttons">
+          <Link href="/collection?sort=newest" className="lt-btn lt-btn-dark">
+            {t("See new arrivals")}
           </Link>
-          <Link href="/collection" className="hero-secondary hero-browse">
-            {t("Browse the collection")} <ArrowUpRight size={15} />
-          </Link>
-          <Link href="/sell" className="hero-secondary">
-            {t("Sell or trade your watch")} <ArrowUpRight size={15} />
+          <Link href="/sell" className="lt-btn lt-btn-line">
+            {t("Sell your watch")}
           </Link>
         </div>
       </div>
+      <Link href={HERO_LINK} className="lt-hero-frame">
+        <img
+          src={HERO_PHOTO}
+          alt={t("Breitling Chronomat 44 in steel and rose gold, on a wooden stand")}
+          fetchPriority="high"
+        />
+      </Link>
     </section>
   );
 }
