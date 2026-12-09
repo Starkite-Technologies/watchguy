@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import { Header, SectionLabel } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { SourceForm } from "@/components/source-form";
 import { brand } from "@/config/brand";
 import { getT } from "@/lib/locale-server";

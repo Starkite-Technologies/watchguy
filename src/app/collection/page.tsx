@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getT } from "@/lib/locale-server";
-import { Header, Footer } from "@/components/site-chrome";
+import { Header } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { Catalogue } from "@/components/catalogue";
 import { publicPage } from "@/lib/public-catalogue";
 import { brand as store } from "@/config/brand";

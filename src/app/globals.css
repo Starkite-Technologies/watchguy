@@ -7278,3 +7278,159 @@ summary,
   }
   .hero-hand { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Watch cards, arranged like a boutique shelf: framed square photo, badge
+   top-left, save heart top-right, one centred name line, price underneath.
+   ------------------------------------------------------------------------- */
+.lt-card {
+  position: relative;
+  text-align: center;
+}
+.lt-card-photo {
+  aspect-ratio: 1 / 1 !important;
+  border: 1px solid var(--line);
+}
+.lt-badge {
+  top: 14px;
+  left: 14px;
+  padding: 6px 10px;
+  letter-spacing: 0.16em;
+}
+.lt-save {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.lt-save:hover,
+.lt-save.is-saved {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.lt-card-body {
+  padding: 22px 8px 0 !important;
+}
+.lt-card-title {
+  margin: 0;
+  font: 500 13px/1.55 var(--sans) !important;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.lt-card-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.lt-card-title a:hover {
+  color: var(--gold);
+}
+.lt-card .lt-card-price {
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-size: 21px !important;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+@media (max-width: 640px) {
+  .lt-card-title {
+    font-size: 11px !important;
+    letter-spacing: 0.1em;
+  }
+  .lt-card .lt-card-price {
+    font-size: 17px !important;
+  }
+  .lt-save {
+    width: 32px;
+    height: 32px;
+    top: 10px;
+    right: 10px;
+  }
+  .lt-badge {
+    top: 10px;
+    left: 10px;
+  }
+}
+
+/* "Brands in stock" bar at the foot of every page. */
+.footer-brands {
+  display: block;
+  padding: 28px 0 30px;
+  border-top: 1px solid rgba(201, 168, 106, 0.18);
+}
+.footer-brands > span {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--gold-light);
+}
+.footer-brands > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+.footer-brands a {
+  color: var(--on-dark);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.footer-brands a:hover {
+  color: var(--gold-light);
+}
+
+/* ---------------------------------------------------------------------------
+   Header arranged like a boutique bar: logo left, five short links centred,
+   language, search, saved watches and the menu on the right.
+   ------------------------------------------------------------------------- */
+@media (min-width: 1360px) {
+  .site-header .desktop-nav {
+    display: flex !important;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 44px !important;
+  }
+  .site-header .desktop-nav > a {
+    font-size: 14px !important;
+    letter-spacing: 0.18em;
+    opacity: 0.92;
+  }
+}
+@media (min-width: 1360px) and (max-width: 1599px) {
+  html[lang^="af"] .site-header .desktop-nav,
+  html[lang^="pt"] .site-header .desktop-nav,
+  html[lang^="fr"] .site-header .desktop-nav {
+    display: none !important;
+  }
+}
+.mobile-menu-button {
+  display: inline-grid !important;
+  place-items: center;
+}
+.header-saved {
+  position: relative;
+}
+.header-saved b {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--gold-light);
+  color: #10231c;
+  font: 700 10px/16px var(--sans);
+  text-align: center;
+}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, FileCheck, Search, Wrench } from "lucide-react";
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import { Header, SectionLabel } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { VerifyCertificate } from "@/components/verify-certificate";
 import { brand } from "@/config/brand";
 import { getT } from "@/lib/locale-server";

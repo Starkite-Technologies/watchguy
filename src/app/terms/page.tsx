@@ -1,4 +1,5 @@
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import { Header, SectionLabel } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 export const metadata = { title: "Terms & Conditions" };
 export default function Terms() {
   return (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import { Header, SectionLabel } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { publicPage } from "@/lib/public-catalogue";
 import { brandPath } from "@/lib/brands";
 export const dynamic = "force-dynamic";

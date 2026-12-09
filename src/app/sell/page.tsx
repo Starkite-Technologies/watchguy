@@ -1,4 +1,5 @@
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import { Header, SectionLabel } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { SellForm } from "@/components/sell-form";
 import { demoEnabled } from "@/lib/catalogue";
 import { LockKeyhole, Clock3 } from "lucide-react";

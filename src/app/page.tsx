@@ -7,12 +7,8 @@ import {
   FileCheck,
   Instagram,
 } from "lucide-react";
-import {
-  Header,
-  Footer,
-  SectionLabel,
-  SellBanner,
-} from "@/components/site-chrome";
+import { Header, SectionLabel, SellBanner } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { HomeHero } from "@/components/home-hero";
 import { WatchCard } from "@/components/catalogue";
 import { getContent, demoEnabled } from "@/lib/catalogue";

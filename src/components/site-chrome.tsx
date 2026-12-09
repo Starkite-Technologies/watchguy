@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
+import { brandPath } from "@/lib/brands";
 import { ThemeToggle } from "./theme-toggle";
+import { SavedLink } from "./save-watch";
 import { LocaleSwitcher, useT } from "./locale";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -57,6 +59,15 @@ export function Logo({
   );
 }
 /** Main navigation, in this order everywhere. */
+/** The short top bar: shop, source, sell, contact, about. */
+export const TOP_NAV = [
+  ["/collection", "Shop"],
+  ["/source", "Source a watch"],
+  ["/sell", "Sell"],
+  ["/contact", "Contact us"],
+  ["/about", "About"],
+] as const;
+
 export const NAV = [
   ["/collection", "Browse collection"],
   ["/sell", "Sell your watch"],
@@ -88,7 +99,7 @@ export function Header() {
       <header className={"site-header " + (light ? "light" : "")}>
         <Logo dark={light} />
         <nav className="desktop-nav" aria-label="Main navigation">
-          {NAV.slice(0, -1).map(([href, label]) => (
+          {TOP_NAV.map(([href, label]) => (
             <Link
               key={href}
               href={href}
@@ -99,22 +110,11 @@ export function Header() {
           ))}
         </nav>
         <div className="header-actions">
-          <Link
-            href="/"
-            className="header-home"
-            aria-label={t("Home")}
-            aria-current={path === "/" ? "page" : undefined}
-          >
-            <House size={18} />
-          </Link>
           <LocaleSwitcher />
-          <ThemeToggle />
           <Link href="/collection?focus=search" aria-label={t("Search watches")}>
             <Search size={18} />
           </Link>
-          <Link href="/contact" className="header-contact">
-            {t("Contact us")} <ArrowUpRight size={16} />
-          </Link>
+          <SavedLink />
           <button
             className="mobile-menu-button"
             onClick={() => setOpen(true)}
@@ -174,7 +174,7 @@ export function Header() {
     </>
   );
 }
-export function Footer() {
+export function FooterView({ brands = [] }: { brands?: string[] }) {
   const t = useT();
   const whatsapp = brand.whatsapp.replace(/\D/g, "");
   return (
@@ -238,6 +238,18 @@ export function Footer() {
           </p>
         </div>
       </div>
+      {brands.length > 0 && (
+        <nav className="footer-brands" aria-labelledby="footer-brands-title">
+          <span id="footer-brands-title">{t("BRANDS IN STOCK")}</span>
+          <div>
+            {brands.map((b) => (
+              <Link key={b} href={brandPath(b)}>
+                {b}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
       <div className="footer-bottom">
         <span>
           © {new Date().getFullYear()} {brand.name}

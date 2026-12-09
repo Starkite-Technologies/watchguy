@@ -14,6 +14,7 @@ export const brandPath = (brand: string) => "/" + brandSlug(brand);
 /** Paths that are real pages, so a brand can never take them over. */
 export const RESERVED_PATHS = new Set([
   "about",
+  "account",
   "admin",
   "api",
   "authenticate",
@@ -22,6 +23,7 @@ export const RESERVED_PATHS = new Set([
   "collection",
   "contact",
   "privacy",
+  "saved",
   "sell",
   "source",
   "terms",

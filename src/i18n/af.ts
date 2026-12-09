@@ -1,5 +1,15 @@
 // Afrikaans translations. The English text is the key.
 const dict: Record<string, string> = {
+  "Shop": "Winkel",
+  "Sell": "Verkoop",
+  "About": "Oor ons",
+  "BRANDS IN STOCK": "HANDELSMERKE IN VOORRAAD",
+  "Saved watches": "Gestoorde horlosies",
+  "Save {name}": "Stoor {name}",
+  "Remove {name} from saved": "Verwyder {name} uit gestoor",
+  "Your shortlist": "Jou kortlys",
+  "Tap the heart on any watch to keep it here on this device.": "Tik op die hartjie by enige horlosie om dit hier op hierdie toestel te hou.",
+  "Nothing saved yet.": "Nog niks gestoor nie.",
   "Hand-selected, checked by our watchmaker and certified before it is listed.": "Met die hand gekies, deur ons horlosiemaker nagegaan en gesertifiseer voordat dit gelys word.",
   "Price on request": "Prys op aanvraag",
   "(Windhoek time). We have emailed you this pro-forma invoice.": "(Windhoek-tyd). Ons het hierdie pro forma-faktuur aan jou gee-pos.",

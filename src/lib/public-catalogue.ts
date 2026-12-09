@@ -148,3 +148,34 @@ export async function allListedBrands(): Promise<string[]> {
   });
   return rows.map((r) => r.brand);
 }
+
+/** Listings a visitor has saved with the heart, in the order they saved them. */
+export async function savedWatches(slugs: string[]) {
+  const wanted = slugs.filter((s) => /^[a-z0-9-]{1,120}$/.test(s)).slice(0, 60);
+  if (!wanted.length) return [];
+  if (demoEnabled())
+    return (await getWatches()).filter((w) => wanted.includes(w.slug));
+  const rows = await db.watch.findMany({
+    where: { ...visibleWhere(true), slug: { in: wanted } },
+    include: {
+      images: { orderBy: { sortOrder: "asc" }, take: 1 },
+      _count: { select: { images: true } },
+    },
+  });
+  const order = new Map(wanted.map((s, i) => [s, i]));
+  return rows
+    .sort((a, b) => (order.get(b.slug) ?? 0) - (order.get(a.slug) ?? 0))
+    .map(watchDto);
+}
+
+/** Brands with at least one watch you can buy or reserve now, for the footer. */
+export async function brandsInStock(): Promise<string[]> {
+  if (demoEnabled())
+    return [...new Set((await getWatches()).filter((w) => w.availability !== "SOLD").map((w) => w.brand))].sort();
+  const rows = await db.watch.groupBy({
+    by: ["brand"],
+    where: visibleWhere(),
+    orderBy: { brand: "asc" },
+  });
+  return rows.map((r) => r.brand);
+}

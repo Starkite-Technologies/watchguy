@@ -1,4 +1,5 @@
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import { Header, SectionLabel } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { brand } from "@/config/brand";
 export const metadata = { title: "Privacy Policy" };
 export default function Privacy() {
