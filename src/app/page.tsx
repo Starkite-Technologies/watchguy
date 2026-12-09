@@ -40,7 +40,13 @@ export default async function Home() {
     <>
       <Header />
       <main>
-        <HomeHero title={t(content.heroTitle)} subtitle={t(content.heroSubtitle)} />
+        <HomeHero
+          title={t(content.heroTitle)}
+          subtitle={t(content.heroSubtitle)}
+          reel={latest
+            .filter((w) => w.images[0] && !w.demo && w.availability !== "SOLD")
+            .map((w) => ({ slug: w.slug, brand: w.brand, model: w.model, image: w.images[0] }))}
+        />
 
         <section className="section-wrap home-block" aria-labelledby="new-in">
           <div className="section-heading">

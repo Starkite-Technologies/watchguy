@@ -11,7 +11,6 @@ import {
   Search,
   MessageCircle,
   House,
-  Sparkles,
 } from "lucide-react";
 import { brand } from "@/config/brand";
 import {
@@ -141,7 +140,6 @@ export function Header() {
             </DialogClose>
             <DialogClose asChild>
               <Link href="/collection?sort=newest" className="menu-new">
-                <Sparkles size={16} aria-hidden="true" />
                 {t("New arrivals")}
               </Link>
             </DialogClose>
