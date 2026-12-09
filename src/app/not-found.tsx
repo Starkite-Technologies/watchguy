@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Header, Footer } from "@/components/site-chrome";
+import { Header } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 export default function Page() {
   return (
     <>

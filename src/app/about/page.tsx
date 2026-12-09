@@ -1,11 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import {
-  Header,
-  Footer,
-  SectionLabel,
-  SellBanner,
-} from "@/components/site-chrome";
+import { Header, SectionLabel, SellBanner } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { getContent } from "@/lib/catalogue";
 import { brand } from "@/config/brand";
 import { getT } from "@/lib/locale-server";

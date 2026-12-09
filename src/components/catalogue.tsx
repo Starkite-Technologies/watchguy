@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  Camera,
   Search,
   SlidersHorizontal,
   X,
@@ -13,6 +12,7 @@ import {
 import type { Watch } from "@/lib/types";
 import { filterWatches, isNewIn, money, type Filters } from "@/lib/demo";
 import { photoAlt } from "@/lib/photos";
+import { SaveWatch } from "./save-watch";
 
 export type BrandCount = { brand: string; count: number };
 const CONDITIONS = ["Unworn", "Excellent", "Very good", "Good", "Fair"];
@@ -33,7 +33,6 @@ export function WatchCard({
   const t = useT();
   const price = usePrice();
   const href = "/watches/" + watch.slug;
-  const photos = watch.imageCount ?? watch.images.length;
   const badge =
     watch.availability === "SOLD"
       ? { text: "Sold", tone: "sold" }
@@ -76,23 +75,14 @@ export function WatchCard({
             {t(badge.text)}
           </span>
         )}
-        {photos > 1 && (
-          <span className="lt-photo-count" aria-label={t("{n} photos", { n: photos })}>
-            <Camera size={13} aria-hidden="true" /> {photos}
-          </span>
-        )}
       </Link>
+      <SaveWatch slug={watch.slug} name={watch.brand + " " + watch.model} />
       <div className="lt-card-body">
-        <p className="lt-card-brand">{watch.brand}</p>
-        <h3 className="lt-card-model">
-          <Link href={href}>
-            {watch.model}
-            {watch.reference && (
-              <span className="lt-card-ref"> {t("Ref.")} {watch.reference}</span>
-            )}
+        <h3 className="lt-card-title">
+          <Link href={href} title={extras.join(" · ")}>
+            {[watch.brand, watch.model, watch.reference].filter(Boolean).join(" · ")}
           </Link>
         </h3>
-        <p className="lt-card-meta">{extras.join(" · ")}</p>
         <p className="lt-card-price">
           {watch.availability === "SOLD" ? t("Sold") : price(watch.price)}
         </p>

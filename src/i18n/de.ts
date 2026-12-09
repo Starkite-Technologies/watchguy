@@ -1,5 +1,15 @@
 // German translations. The English text is the key.
 const dict: Record<string, string> = {
+  "Shop": "Shop",
+  "Sell": "Verkaufen",
+  "About": "Über uns",
+  "BRANDS IN STOCK": "MARKEN AUF LAGER",
+  "Saved watches": "Gemerkte Uhren",
+  "Save {name}": "{name} merken",
+  "Remove {name} from saved": "{name} aus der Merkliste entfernen",
+  "Your shortlist": "Ihre Auswahl",
+  "Tap the heart on any watch to keep it here on this device.": "Tippen Sie bei einer Uhr auf das Herz, um sie auf diesem Gerät hier zu behalten.",
+  "Nothing saved yet.": "Noch nichts gemerkt.",
   "Hand-selected, checked by our watchmaker and certified before it is listed.": "Handverlesen, von unserem Uhrmacher geprüft und zertifiziert, bevor sie angeboten wird.",
   "Price on request": "Preis auf Anfrage",
   "(Windhoek time). We have emailed you this pro-forma invoice.": "(Ortszeit Windhoek). Wir haben Ihnen diese Proforma-Rechnung per E-Mail geschickt.",

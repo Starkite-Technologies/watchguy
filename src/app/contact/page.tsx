@@ -1,4 +1,5 @@
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import { Header, SectionLabel } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { getContent } from "@/lib/catalogue";
 import { brand } from "@/config/brand";

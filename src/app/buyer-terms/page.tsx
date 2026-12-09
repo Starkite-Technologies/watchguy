@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Header, Footer, SectionLabel } from "@/components/site-chrome";
+import { Header, SectionLabel } from "@/components/site-chrome";
+import { Footer } from "@/components/site-footer";
 import { getSettings } from "@/lib/settings";
 import { writeUpSections } from "@/lib/seo";
 import { brand } from "@/config/brand";
