@@ -4,8 +4,6 @@ import { brand } from "@/config/brand";
 // One family for the whole site: Archivo, a free grotesque close to the
 // lettering on TAG Heuer's website.
 import "@fontsource-variable/archivo/index.css";
-import "@fontsource-variable/newsreader/opsz.css";
-import "@fontsource-variable/newsreader/opsz-italic.css";
 import "./globals.css";
 import { themeScript } from "@/components/theme-toggle";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
@@ -13,7 +11,6 @@ import { NavProgress } from "@/components/nav-progress";
 import { LocaleProvider } from "@/components/locale";
 import { getLocale } from "@/lib/locale-server";
 import { localeOf } from "@/lib/i18n";
-import { allListedBrands } from "@/lib/public-catalogue";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -55,17 +52,14 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [locale, brandsInStock] = await Promise.all([
-    getLocale(),
-    allListedBrands().catch(() => [] as string[]),
-  ]);
+  const locale = await getLocale();
   return (
     <html lang={localeOf(locale.lang)} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <LocaleProvider value={{ ...locale, brands: brandsInStock }}>
+        <LocaleProvider value={locale}>
           {children}
           <WhatsAppFloat />
           <Suspense fallback={null}>

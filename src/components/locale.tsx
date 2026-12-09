@@ -21,13 +21,7 @@ import {
   DialogDescription,
 } from "./ui/dialog";
 
-type Locale = {
-  lang: Lang;
-  currency: Currency;
-  rates: Rates;
-  /** Brands with at least one listed watch (footer). */
-  brands?: string[];
-};
+type Locale = { lang: Lang; currency: Currency; rates: Rates };
 const Ctx = createContext<Locale>({ lang: "en", currency: "NAD", rates: {} });
 
 export function LocaleProvider({
