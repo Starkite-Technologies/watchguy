@@ -9,7 +9,7 @@ export const brand = {
   // Shown in the header area, footer and contact page.
   address: "Windhoek, by appointment",
   domain: "luxurytimenamibia.com",
-  email: "reception@luxurytimenamibia.com",
+  email: "reception@luxurytimenam.com",
   phone: "+264 81 249 2739",
   // International format, digits only. NEXT_PUBLIC_WHATSAPP_NUMBER overrides it.
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "264812492739",
