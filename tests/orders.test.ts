@@ -21,7 +21,7 @@ const base = {
     swiftCode: "",
   },
   storeName: "Luxury Time Namibia",
-  storeEmail: "reception@luxurytimenamibia.com",
+  storeEmail: "reception@luxurytimenam.com",
   storePhone: "+264 81 249 2739",
   termsUrl: "https://x.test/buyer-terms",
 };
