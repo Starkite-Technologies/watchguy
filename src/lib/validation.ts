@@ -81,13 +81,21 @@ export const sourceSchema = z.object({
   website: z.string().max(0).optional(),
   botToken: z.string().optional(),
 });
+// Listing price: 0 means "Price on request".
+const listingPrice = z
+  .union([z.string(), z.number()])
+  .transform(String)
+  .refine(
+    (s) => /^\d{1,8}(\.\d{1,2})?$/.test(s),
+    "Enter the price in N$ (0 for Price on request), with up to two decimal places.",
+  );
 export const watchSchema = z.object({
   brand: text(80),
   model: text(120),
   reference: z.string().max(120).nullable(),
-  price: money,
+  price: listingPrice,
   currency: z.literal("NAD").default("NAD"),
-  condition: z.enum(["Unworn", "Excellent", "Very good", "Good", "Fair"]),
+  condition: z.enum(["Unworn", "Excellent", "Very good", "Good", "Fair", "Pre-owned"]),
   year,
   diameter: z.string().max(60).nullable(),
   movement: z.string().max(100).nullable(),

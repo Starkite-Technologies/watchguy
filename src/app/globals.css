@@ -7434,3 +7434,65 @@ summary,
   font: 700 10px/16px var(--sans);
   text-align: center;
 }
+
+/* Admin studio on phones: the label sits under the logo, and inventory rows
+   become cards so the price, status and Edit button are always visible. */
+@media (max-width: 760px) {
+  .studio-label {
+    position: static !important;
+    display: block;
+    margin-top: 10px !important;
+    font-size: 11px !important;
+    letter-spacing: 0.18em;
+  }
+  .admin-table-wrap {
+    overflow: visible !important;
+  }
+  .admin-table,
+  .admin-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .admin-table thead {
+    display: none;
+  }
+  .admin-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .admin-table tr:last-child {
+    border-bottom: 0;
+  }
+  .admin-table td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .admin-table td:first-child {
+    grid-column: 1 / -1;
+  }
+  .admin-table td:nth-child(2) {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+  .admin-table td:nth-child(3),
+  .admin-table td:nth-child(4) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .admin-table td:last-child {
+    grid-column: 1 / -1;
+  }
+  .admin-table .table-actions {
+    justify-content: flex-start;
+  }
+  .table-timepiece span {
+    white-space: normal;
+  }
+}

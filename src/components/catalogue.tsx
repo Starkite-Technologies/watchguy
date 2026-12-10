@@ -15,7 +15,7 @@ import { photoAlt } from "@/lib/photos";
 import { SaveWatch } from "./save-watch";
 
 export type BrandCount = { brand: string; count: number };
-const CONDITIONS = ["Unworn", "Excellent", "Very good", "Good", "Fair"];
+const CONDITIONS = ["Unworn", "Excellent", "Very good", "Good", "Fair", "Pre-owned"];
 const SORTS = [
   ["newest", "Newest in"],
   ["price-low", "Price: low to high"],

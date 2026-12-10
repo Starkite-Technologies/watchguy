@@ -187,7 +187,7 @@ function ListingFields({
             ["brand", "Brand"],
             ["model", "Model"],
             ["reference", "Reference (optional)"],
-            ["price", "Public selling price (N$)"],
+            ["price", "Selling price in N$ (0 = Price on request)"],
             ["year", "Year (optional)"],
             ["diameter", "Case diameter"],
             ["movement", "Movement type"],
@@ -209,7 +209,7 @@ function ListingFields({
               type={["price", "year"].includes(key) ? "number" : "text"}
               value={value[key] ?? ""}
               required={["brand", "model", "price"].includes(key)}
-              min={key === "price" ? 0.01 : key === "year" ? 1900 : undefined}
+              min={key === "price" ? 0 : key === "year" ? 1900 : undefined}
               max={
                 key === "price"
                   ? 99999999
@@ -240,7 +240,7 @@ function ListingFields({
             value={value.condition}
             onChange={(e) => onChange({ ...value, condition: e.target.value })}
           >
-            {["Unworn", "Excellent", "Very good", "Good", "Fair"].map((c) => (
+            {["Unworn", "Excellent", "Very good", "Good", "Fair", "Pre-owned"].map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
