@@ -29,9 +29,24 @@ export const publicImage = (key: string) =>
   process.env.PUBLIC_ASSET_BASE_URL!.replace(/\/$/, "") +
   "/" +
   key.split("/").map(encodeURIComponent).join("/");
-export const validPublicImage = (url: string) =>
-  !!process.env.PUBLIC_ASSET_BASE_URL &&
-  url.startsWith(process.env.PUBLIC_ASSET_BASE_URL.replace(/\/$/, "") + "/");
+/** Photos uploaded through the studio, or the stock photos that ship with the
+ * site itself (public/images/stock), so listings added either way can be
+ * edited. */
+export const validPublicImage = (url: string) => {
+  const base = process.env.PUBLIC_ASSET_BASE_URL?.replace(/\/$/, "");
+  if (base && url.startsWith(base + "/")) return true;
+  try {
+    const u = new URL(url);
+    const own = process.env.APP_ORIGIN ? new URL(process.env.APP_ORIGIN).host : null;
+    return (
+      u.protocol === "https:" &&
+      (u.host === own || u.host === "watchguy.luxurytimenamibia.workers.dev") &&
+      /^\/images\/stock\/[a-z0-9-]+\.(webp|jpe?g|png)$/.test(u.pathname)
+    );
+  } catch {
+    return false;
+  }
+};
 export async function removeObjects(bucket: string, keys: string[]) {
   if (keys.length)
     await s3().send(
